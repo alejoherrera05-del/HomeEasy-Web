@@ -1,111 +1,71 @@
 import {
-  ArrowRight,
   ArrowUpRight,
   CalendarCheck,
   FacebookLogo,
   InstagramLogo,
   MapPin,
+  Phone,
   WhatsappLogo,
 } from "@phosphor-icons/react";
 
 const WHATSAPP_NUMBER = "573334319374";
 const whatsappUrl = (message) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 const mapsUrl = "https://www.google.com/maps/search/?api=1&query=Transversal+9+%23+6N-26+Popay%C3%A1n+Colombia";
-
 const channels = [
-  {
-    label: "INSTAGRAM",
-    value: "@homeeasypopayan",
-    href: "https://www.instagram.com/homeeasypopayan/",
-    icon: InstagramLogo,
-    weight: "regular",
-  },
-  {
-    label: "FACEBOOK",
-    value: "@homeeasypopayan",
-    href: "https://www.facebook.com/homeeasypopayan/",
-    icon: FacebookLogo,
-    weight: "fill",
-  },
+  { label: "Instagram", href: "https://www.instagram.com/homeeasypopayan/", icon: InstagramLogo, weight: "regular" },
+  { label: "Facebook", href: "https://www.facebook.com/homeeasypopayan/", icon: FacebookLogo, weight: "fill" },
 ];
 
 export function ContactSection({ openAdvisorFor }) {
   return (
-    <footer className="contact-v4" id="contacto">
+    <footer className="contact-v4" id="contacto" aria-labelledby="contact-title">
       <div className="contact-v4-shell">
-        <header className="contact-v4-heading">
-          <div className="contact-v4-brandline">
-            <img src="/assets/brand/triangulo.png" alt="" aria-hidden="true" />
-            <span>HOMEEASY · PERSIANAS EN POPAYÁN</span>
-          </div>
-          <div className="contact-v4-heading-grid">
-            <h2>Persianas bien elegidas, medidas e instaladas.</h2>
-            <div className="contact-v4-heading-copy">
-              <p>HomeEasy te asesora, mide e instala persianas y papel de colgadura en Popayán, con visita sin costo.</p>
-              <div className="contact-v4-actions" data-nosnippet>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => openAdvisorFor("Cotizar proyecto")}
-                >
-                  Cotizar proyecto <ArrowRight size={18} weight="bold" />
-                </button>
-                <button
-                  type="button"
-                  className="contact-v4-visit-cta"
-                  onClick={() => openAdvisorFor("Agendar visita sin costo")}
-                >
-                  <CalendarCheck size={19} weight="bold" /> Agendar visita sin costo
-                </button>
-                <a
-                  className="contact-v4-whatsapp-cta"
-                  href={whatsappUrl("Hola HomeEasy, quiero hablar sobre un proyecto.")}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <WhatsappLogo size={19} weight="fill" /> Hablar por WhatsApp
-                </a>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        <div className="contact-v4-directory">
-          <address className="contact-v4-location">
-            <div className="contact-v4-location-icon"><MapPin size={28} weight="fill" /></div>
-            <div>
-              <span>UBICACIÓN</span>
-              <strong>Transversal 9 # 6N-26</strong>
-              <p>Popayán, Cauca</p>
-              <a className="contact-v4-phone" href="tel:+573334319374">+57 333 431 9374</a>
-            </div>
-            <a className="contact-v4-route" href={mapsUrl} target="_blank" rel="noreferrer">
-              <span>VER EN MAPS</span>
-              <ArrowUpRight size={22} />
+        <div className="contact-v4-content">
+          <header className="contact-v4-heading">
+            <a className="contact-v4-wordmark" href="#inicio" aria-label="HomeEasy, volver al inicio">
+              <img src="/assets/brand/triangulogold.png" width="38" height="42" alt="" aria-hidden="true" />
+              <span><strong>HomeEasy</strong><small>PERSIANAS & PAPEL DE COLGADURA</small></span>
             </a>
-          </address>
-
-          <nav className="contact-v4-channels" aria-label="Redes sociales de HomeEasy">
-            {channels.map(({ label, value, href, icon: Icon, weight }) => (
-              <a key={label} href={href} target="_blank" rel="noreferrer">
-                <Icon size={24} weight={weight} aria-hidden="true" />
-                <span><small>{label}</small><strong>{value}</strong></span>
-                <ArrowUpRight size={18} />
-              </a>
-            ))}
-          </nav>
-        </div>
-
-        <div className="contact-v4-foot">
-          <div className="contact-v4-wordmark">
-            <img src="/assets/brand/triangulo.png" alt="" aria-hidden="true" />
-            <span><strong>HomeEasy</strong><small>PERSIANAS & PAPEL DE COLGADURA</small></span>
+            <h2 id="contact-title">Visítanos en Popayán.</h2>
+            <p>Te ayudamos a elegir persianas y papel de colgadura. Cotizamos, medimos e instalamos en Popayán.</p>
+            <div className="contact-v4-actions" data-nosnippet>
+              <button type="button" className="button" onClick={() => openAdvisorFor("Cotizar proyecto")}>Cotizar proyecto</button>
+              <button type="button" className="contact-v4-visit-cta" onClick={() => openAdvisorFor("Agendar visita sin costo")}>
+                <CalendarCheck size={20} aria-hidden="true" /> Solicitar visita sin costo
+              </button>
+            </div>
+            <a className="contact-v4-whatsapp-cta" href={whatsappUrl("Hola HomeEasy, quiero asesoría para mi proyecto en Popayán.")} target="_blank" rel="noreferrer" data-nosnippet>
+              <WhatsappLogo size={22} weight="fill" aria-hidden="true" /> Hablar por WhatsApp
+            </a>
+          </header>
+          <div className="contact-v4-directory">
+            <address className="contact-v4-location">
+              <MapPin size={24} aria-hidden="true" />
+              <div>
+                <span className="contact-v4-location-label">Encuéntranos</span>
+                <strong>Transversal 9 # 6N-26</strong>
+                <p>Popayán, Cauca</p>
+                <a className="contact-v4-route" href={mapsUrl} target="_blank" rel="noreferrer">Cómo llegar <ArrowUpRight size={18} aria-hidden="true" /></a>
+              </div>
+            </address>
+            <a className="contact-v4-phone" href="tel:+573334319374"><Phone size={22} aria-hidden="true" /> +57 333 431 9374</a>
+            <nav className="contact-v4-channels" aria-label="Redes sociales de HomeEasy">
+              {channels.map(({ label, href, icon: Icon, weight }) => (
+                <a key={label} href={href} target="_blank" rel="noreferrer">
+                  <Icon size={24} weight={weight} aria-hidden="true" />
+                  <span><small>{label}</small><strong>@homeeasypopayan</strong></span>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
           </div>
+        </div>
+        <div className="contact-v4-foot">
           <nav className="contact-v4-local-links" aria-label="Servicios HomeEasy en Popayán">
             <a href="/persianas-popayan/">Persianas en Popayán</a>
             <a href="/papel-de-colgadura-popayan/">Papel de colgadura en Popayán</a>
           </nav>
-          <small>© 2026 HomeEasy</small>
+          <small>© {new Date().getFullYear()} HomeEasy</small>
         </div>
       </div>
     </footer>

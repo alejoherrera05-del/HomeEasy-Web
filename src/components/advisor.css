@@ -1,0 +1,50 @@
+.advisor-dialog {
+  position: fixed;
+  inset: auto 0;
+  top: calc(var(--advisor-offset-top, 0px) + 16px);
+  box-sizing: border-box;
+  width: min(560px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(var(--advisor-available-height, 100dvh) - 32px);
+  margin: 0 auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #d8d3d5;
+  border-radius: 12px;
+  color: #242426;
+  background: #fff;
+  box-shadow: 0 20px 70px #24242626;
+  font-family: inherit;
+}
+.advisor-dialog::backdrop { background: #18181b85; }
+.advisor-dialog__top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 20px; background: #fff; border-bottom: 1px solid #e4dfe1; }
+.advisor-dialog__top > span { color: #8d3d53; font-size: 14px; font-weight: 600; }
+.advisor-dialog__top button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; color: inherit; background: transparent; cursor: pointer; border-radius: 50%; }
+.advisor-dialog__top button:hover { background: #f6f1f3; }
+.advisor-dialog__body { padding: 24px 28px 28px; }
+.advisor-dialog h2 { margin: 0 0 12px; max-width: none; color: #242426; font: inherit; font-size: clamp(28px, 4vw, 34px); font-weight: 600; line-height: 1.12; letter-spacing: -.035em; }
+.advisor-dialog h2:focus { outline: none; }
+.advisor-dialog p { margin: 0; font-size: 16px; line-height: 1.5; color: #5c5c63; }
+.advisor-dialog .advisor-context { display: grid; gap: 4px; padding: 16px 0; margin: 20px 0; border-block: 1px solid #e4dfe1; }
+.advisor-context span { color: #67676e; font-size: 13px; }
+.advisor-context strong { color: #242426; font-size: 16px; font-weight: 600; }
+.advisor-dialog form { display: grid; gap: 18px; }
+.advisor-field { display: grid; gap: 7px; min-width: 0; }
+.advisor-field label { font-size: 14px; line-height: 1.4; font-weight: 600; }
+.advisor-field input, .advisor-field select { width: 100%; min-height: 48px; box-sizing: border-box; padding: 11px 13px; border: 1px solid #999299; border-radius: 6px; background-color: #fff; color: #242426; font: inherit; font-size: 16px; line-height: 1.5; }
+.advisor-field select { appearance: none; padding-right: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235c5c63' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-position: right 12px center; background-repeat: no-repeat; }
+.advisor-field input::placeholder { color: #737078; opacity: 1; }
+.advisor-dialog :is(button, input, select, summary):focus-visible { outline: 3px solid #8d3d53; outline-offset: 3px; }
+.advisor-field [aria-invalid="true"] { border-color: #a12d3f; }
+.advisor-dialog .advisor-error { color: #9c2339; font-size: 14px; }
+.advisor-dialog .advisor-field-help { font-size: 13px; color: #67676e; }
+.advisor-preferences { border-block: 1px solid #e4dfe1; padding: 4px 0; }
+.advisor-preferences summary { min-height: 44px; align-content: center; padding: 10px 2px; color: #8d3d53; font-size: 15px; line-height: 1.4; font-weight: 600; cursor: pointer; }
+.advisor-preferences > p { margin-block: 6px 16px; font-size: 14px; }
+.advisor-preferences__fields { display: grid; gap: 16px; padding-bottom: 18px; }
+.advisor-dialog .advisor-submit { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; margin: 0; padding: 12px 16px; border: 0; border-radius: 7px; color: #fff; background: var(--rose); font-size: 15px; font-weight: 600; line-height: 1.4; cursor: pointer; }
+.advisor-dialog .advisor-submit:hover { background: var(--rose-dark); }
+.advisor-dialog .advisor-privacy-note { margin-top: 18px; font-size: 13px; line-height: 1.5; color: #67676e; }
+@media (max-width: 480px) { .advisor-dialog__body { padding: 22px 20px; } .advisor-dialog__top { padding-inline: 12px; } }
+@media (min-height: 800px) { .advisor-dialog { top: calc(var(--advisor-offset-top, 0px) + 40px); max-height: calc(var(--advisor-available-height, 100dvh) - 80px); } }

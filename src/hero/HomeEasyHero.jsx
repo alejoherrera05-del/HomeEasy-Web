@@ -30,7 +30,7 @@ export function HomeEasyHero({ openAdvisorFor }) {
           <p className="hero-copy">Encuentra la solución que mejor funciona con tu luz, tu privacidad y tu espacio.</p>
           <div className="hero-actions">
             <button className="button" onClick={() => openAdvisorFor("Cotización de proyecto")}>Cotizar proyecto</button>
-            <button className="button secondary" onClick={() => openAdvisorFor("Agendar visita sin costo")}>Agendar visita sin costo</button>
+            <button className="button secondary" onClick={() => openAdvisorFor("Agendar visita sin costo")}>Solicitar visita sin costo</button>
           </div>
         </div>
 

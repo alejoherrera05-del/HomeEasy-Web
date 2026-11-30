@@ -1,141 +1,46 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  ChatCircleText,
-  FileText,
-  HouseLine,
-  Ruler,
-  Swatches,
-  Wrench,
-} from "@phosphor-icons/react";
+import { HouseLine } from "@phosphor-icons/react";
 
 const processSteps = [
-  {
-    title: "Asesoría",
-    copy: "Entendemos tu espacio, la luz y la privacidad que buscas.",
-    icon: ChatCircleText,
-  },
-  {
-    title: "Cotización",
-    copy: "Te presentamos una propuesta clara y fácil de comparar.",
-    icon: FileText,
-  },
-  {
-    title: "Visita sin costo",
-    copy: "Vamos a tu espacio con muestras y revisamos la ventana.",
-    icon: HouseLine,
-  },
-  {
-    title: "Medición",
-    copy: "Tomamos las medidas finales para fabricar con precisión.",
-    icon: Ruler,
-  },
-  {
-    title: "Sistema y material",
-    copy: "Definimos tejido, accionamiento y acabado.",
-    icon: Swatches,
-  },
-  {
-    title: "Instalación",
-    copy: "Instalamos y verificamos que todo funcione correctamente.",
-    icon: Wrench,
-  },
+  { title: "Asesoría", copy: "Revisamos la luz, la privacidad y cómo usas tu ventana." },
+  { title: "Cotización", copy: "Preparamos una propuesta según el sistema, el material y el alcance." },
+  { title: "Visita sin costo", copy: "Vamos con muestras y revisamos las condiciones de tu espacio." },
+  { title: "Medición", copy: "Tomamos las medidas finales para fabricar a la medida." },
+  { title: "Sistema y material", copy: "Confirmamos contigo el tejido, el accionamiento y el acabado." },
+  { title: "Instalación", copy: "Instalamos, comprobamos el funcionamiento y te mostramos cómo usarlo." },
 ];
 
-export function ProcessSection() {
-  const timelineRef = useRef(null);
-  const [visibleSteps, setVisibleSteps] = useState(0);
-  const [lineProgress, setLineProgress] = useState(0);
-
-  useEffect(() => {
-    const timeline = timelineRef.current;
-    if (!timeline || typeof window === "undefined") return undefined;
-
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    if (reduceMotion || typeof window.IntersectionObserver !== "function") {
-      setVisibleSteps(processSteps.length);
-      setLineProgress(1);
-      return undefined;
-    }
-
-    let started = false;
-    const timers = [];
-
-    const startSequence = () => {
-      if (started) return;
-      started = true;
-      setVisibleSteps(1);
-
-      for (let connector = 1; connector < processSteps.length; connector += 1) {
-        const lineDelay = 300 + ((connector - 1) * 520);
-        const nodeDelay = 560 + ((connector - 1) * 520);
-
-        timers.push(window.setTimeout(() => {
-          setLineProgress(connector / (processSteps.length - 1));
-        }, lineDelay));
-
-        timers.push(window.setTimeout(() => {
-          setVisibleSteps(connector + 1);
-        }, nodeDelay));
-      }
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        startSequence();
-        observer.disconnect();
-      });
-    }, {
-      rootMargin: "0px 0px -10%",
-      threshold: 0.18,
-    });
-
-    observer.observe(timeline);
-
-    return () => {
-      observer.disconnect();
-      timers.forEach((timer) => window.clearTimeout(timer));
-    };
-  }, []);
-
+export function ProcessSection({ openAdvisorFor }) {
   return (
-    <section className="process-v5" id="proceso">
+    <section className="process-v5" id="proceso" aria-labelledby="process-title">
       <div className="process-v5-shell">
         <header className="process-v5-intro">
-          <p className="process-v5-kicker">CÓMO TRABAJAMOS · POPAYÁN</p>
-          <div className="process-v5-intro-grid">
-            <h2>De la asesoría a la instalación.</h2>
-            <p>Un proceso claro, acompañado y sin pasos innecesarios.</p>
+          <span className="section-label">Cómo trabajamos</span>
+          <h2 id="process-title">De la asesoría a la instalación.</h2>
+          <p>La medida, el tejido y el accionamiento se confirman contigo antes de fabricar.</p>
+          <div className="process-v5-visit">
+            <HouseLine size={24} aria-hidden="true" />
+            <div>
+              <strong>Visita sin costo en Popayán</strong>
+              <span>Revisamos tu ventana y las muestras en el lugar donde se van a instalar.</span>
+            </div>
           </div>
+          {openAdvisorFor ? (
+            <button type="button" className="text-button" onClick={() => openAdvisorFor("Agendar visita sin costo")}>
+              Solicitar visita sin costo
+            </button>
+          ) : <a className="text-button" href="#contacto">Solicitar visita sin costo</a>}
         </header>
-
-        <div
-          ref={timelineRef}
-          className="process-v5-timeline"
-          aria-label="Proceso de servicio de HomeEasy"
-          style={{ "--process-progress": lineProgress }}
-        >
-          <ol className="process-v5-steps">
-            {processSteps.map(({ title, copy, icon: Icon }, index) => {
-              const isVisible = index < visibleSteps;
-              return (
-                <li
-                  className={`process-v5-step${isVisible ? " is-process-visible" : ""}`}
-                  key={title}
-                >
-                  <div className="process-v5-node" aria-hidden="true">
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <Icon size={25} weight="regular" />
-                  </div>
-                  <div className="process-v5-step-copy">
-                    <h3>{title}</h3>
-                    <p>{copy}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+        <ol className="process-v5-steps" aria-label="Seis pasos del servicio de HomeEasy">
+          {processSteps.map(({ title, copy }, index) => (
+            <li className={`process-v5-step${index === 2 ? " is-visit" : ""}`} key={title}>
+              <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <div className="process-v5-step-copy">
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

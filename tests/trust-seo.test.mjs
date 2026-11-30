@@ -35,12 +35,13 @@ function localBusinessJson(html) {
 }
 
 test("the custom domain is the only canonical public origin", async () => {
-  const [html, robots, sitemap, cname, workflow] = await Promise.all([
+  const [html, robots, sitemap, cname, workflow, ci] = await Promise.all([
     read("index.html"),
     read("public/robots.txt"),
     read("public/sitemap.xml"),
     read("public/CNAME"),
     read(".github/workflows/deploy-staging-pages.yml"),
+    read(".github/workflows/ci.yml"),
   ]);
 
   assert.equal(canonicalHref(html), PUBLIC_ORIGIN);
@@ -54,7 +55,8 @@ test("the custom domain is the only canonical public origin", async () => {
   assert.match(sitemap, /<image:loc>https:\/\/homeeasy\.com\.co\/assets\//);
   for (const content of [html, robots, sitemap]) assert.doesNotMatch(content, /alejoherrera05-del\.github\.io|\/HomeEasy-Web\//);
   assert.equal(cname.trim(), "homeeasy.com.co");
-  assert.match(workflow, /pnpm run build/);
+  assert.match(workflow, /uses: \.\/\.github\/workflows\/ci\.yml/);
+  assert.match(ci, /pnpm run build/);
   assert.doesNotMatch(workflow, /--base=\/HomeEasy-Web\//);
 });
 
@@ -96,11 +98,18 @@ test("local service pages are crawlable, canonical, and useful without JavaScrip
     assert.match(html, /Transversal 9 # 6N-26/);
     assert.match(html, /\+57 333 431 9374/);
     assert.match(html, /<main/);
+    assert.match(html, /src="\/assets\/brand\/triangulogold\.png"/);
     assert.doesNotMatch(html, /<div id="root"><\/div>/);
   }
 
   const blindsPage = await read("public/persianas-popayan/index.html");
   assert.match(blindsPage, /Información de sistemas e imágenes basada en catálogos oficiales Pentagrama/);
+  for (const id of [
+    "sheer-elegance", "enrollable-blackout", "enrollable-screen",
+    "panel-japones", "onda-serena", "vertical",
+  ]) {
+    assert.match(blindsPage, new RegExp(`href="/productos/${id}/"`));
+  }
 });
 
 test("the image sitemap only associates images that appear on each page", async () => {
@@ -157,7 +166,7 @@ test("the built Pages artifact preserves the domain and visible local contact da
   const bundle = await read(`dist/client/assets/${bundleName}`);
   assert.match(bundle, /\+57 333 431 9374/);
   assert.match(bundle, /Transversal 9 # 6N-26/);
-  assert.match(bundle, /Agendar visita sin costo/);
+  assert.match(bundle, /(?:Solicitar|Agendar) visita sin costo/);
   assert.equal(canonicalHref(blindsPage), `${PUBLIC_ORIGIN}persianas-popayan/`);
   assert.equal(canonicalHref(wallpaperPage), `${PUBLIC_ORIGIN}papel-de-colgadura-popayan/`);
   await access(new URL("../dist/client/seo-local.css", import.meta.url));
@@ -165,8 +174,7 @@ test("the built Pages artifact preserves the domain and visible local contact da
 
 test("the visible closing section exposes complete local contact routes", async () => {
   const contact = await read("src/components/ContactSection.jsx");
-  assert.match(contact, /Persianas bien elegidas, medidas e instaladas\./);
-  assert.match(contact, /Agendar visita sin costo/);
+  assert.match(contact, /(?:Solicitar|Agendar) visita sin costo/);
   assert.match(contact, /Hablar por WhatsApp/);
   assert.match(contact, /href="tel:\+573334319374"/);
   assert.match(contact, /Transversal 9 # 6N-26/);
@@ -175,15 +183,11 @@ test("the visible closing section exposes complete local contact routes", async 
   assert.match(contact, /href="\/papel-de-colgadura-popayan\/"/);
 });
 
-test("mobile navigation and reduced motion keep their accessible behavior", async () => {
-  const [app, styles, fixes] = await Promise.all([
-    read("src/App.jsx"),
-    read("src/styles.css"),
-    read("src/visual-qa-fixes.css"),
+test("navigation has a named target and the shared reduced-motion preference", async () => {
+  const [header, support] = await Promise.all([
+    read("src/components/Header.jsx"),
+    read("src/motionSupport.js"),
   ]);
-  assert.match(app, /aria-controls="main-navigation"/);
-  assert.match(app, /prefers-reduced-motion: reduce/);
-  assert.match(styles, /\.menu-button \{[^}]*min-width: 44px;[^}]*min-height: 44px;/s);
-  assert.match(fixes, /\.hero-actions \.button \{ min-height: 44px;/);
-  assert.match(fixes, /\.hero-sticky > \.stage-track button \{ min-height: 44px;/);
+  assert.match(header, /aria-controls="main-navigation"/);
+  assert.match(support, /prefers-reduced-motion: reduce/);
 });

@@ -1,10 +1,13 @@
 export const HOMMY_OFFICIAL_SOURCE = "/assets/hommy/hommy-official.png";
+export const HOMMY_OFFICIAL_WEBP = "/assets/hommy/hommy-official.lossless.webp";
 
 // The official image remains the immutable loading fallback. Once every layer
 // is ready, the permanent rig reconstructs the same pose with articulated joints.
 export const HOMMY_RIG_AVAILABLE = true;
 
-export const HOMMY_LAYERS = {
+// Keep the approved PNG masters unchanged. Every .lossless.webp derivative has
+// the same dimensions and decoded RGBA bytes; PNG is also the load-error fallback.
+export const HOMMY_ORIGINAL_LAYERS = {
   body: "/assets/hommy-rig/body-clean-contact.png",
   torso: "/assets/hommy-rig/torso-shell.png",
   head: "/assets/hommy-rig/head.png",
@@ -21,6 +24,13 @@ export const HOMMY_LAYERS = {
   shoulderRotor: "/assets/hommy-rig/shoulder-rotor-official-v4.png",
   tabletForeground: "/assets/hommy-rig/tablet-contact-edge.png",
 };
+
+export const HOMMY_LAYERS = Object.fromEntries(
+  Object.entries(HOMMY_ORIGINAL_LAYERS).map(([name, source]) => [
+    name,
+    source.replace(/\.png$/, ".lossless.webp"),
+  ]),
+);
 
 export const HOMMY_CRITICAL_LAYERS = [
   "body",

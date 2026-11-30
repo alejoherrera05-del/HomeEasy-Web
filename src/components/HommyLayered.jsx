@@ -3,11 +3,13 @@ import {
   HOMMY_CRITICAL_LAYERS,
   HOMMY_LAYERS,
   HOMMY_OFFICIAL_SOURCE,
+  HOMMY_OFFICIAL_WEBP,
+  HOMMY_ORIGINAL_LAYERS,
   HOMMY_PIVOTS,
   HOMMY_RIG_AVAILABLE,
 } from "./hommyAssets.js";
 import { playHommyTapTablet } from "./hommyAnimation.js";
-import { createLatestReactionQueue, preloadHommyLayers } from "./hommyRuntime.js";
+import { createLatestReactionQueue, observeHommyProximity, preloadHommyLayers } from "./hommyRuntime.js";
 import { publishMotionDebug } from "../motionDebug.js";
 import { listenForMediaQueryChange, REDUCED_MOTION_QUERY } from "../motionSupport.js";
 import "./hommy-layered.css";
@@ -33,10 +35,14 @@ function Layer({ source, className = "", layerRef, enabled = true }) {
 }
 
 export default function HommyLayered({ reaction }) {
+  const containerRef = useRef(null);
+  const [preloadRequested, setPreloadRequested] = useState(false);
+  const [fallbackSource, setFallbackSource] = useState(HOMMY_OFFICIAL_WEBP);
   const [rigStatus, setRigStatus] = useState(HOMMY_RIG_AVAILABLE ? "checking" : "fallback");
   const [motionState, setMotionState] = useState("idle");
   const [feedbackMode, setFeedbackMode] = useState("none");
   const [availableLayers, setAvailableLayers] = useState(() => new Set());
+  const [layerSources, setLayerSources] = useState(HOMMY_LAYERS);
   const [preloadMetrics, setPreloadMetrics] = useState({ loaded: 0, failed: 0 });
   const [lastAnimationError, setLastAnimationError] = useState("");
   const reducedMotion = useReducedMotion();
@@ -77,14 +83,21 @@ export default function HommyLayered({ reaction }) {
 
   useEffect(() => {
     if (!HOMMY_RIG_AVAILABLE) return undefined;
+    return observeHommyProximity(containerRef.current, () => setPreloadRequested(true));
+  }, []);
+
+  useEffect(() => {
+    if (!HOMMY_RIG_AVAILABLE || !preloadRequested) return undefined;
     const controller = new AbortController();
     preloadHommyLayers({
       layers: HOMMY_LAYERS,
       criticalLayers: HOMMY_CRITICAL_LAYERS,
+      fallbackLayers: HOMMY_ORIGINAL_LAYERS,
       signal: controller.signal,
     }).then((result) => {
       if (result.cancelled || controller.signal.aborted) return;
       setAvailableLayers(new Set(result.loaded));
+      setLayerSources(result.sources);
       setPreloadMetrics({ loaded: result.loaded.length, failed: result.failed.length });
       if (result.criticalFailed.length) {
         setLastAnimationError(`Capas críticas: ${result.criticalFailed.map(({ name }) => name).join(", ")}`);
@@ -94,7 +107,7 @@ export default function HommyLayered({ reaction }) {
       setRigStatus(result.status);
     });
     return () => controller.abort();
-  }, []);
+  }, [preloadRequested]);
 
   executeReactionRef.current = (queuedReaction) => {
     activeMotion.current?.cancel();
@@ -124,6 +137,8 @@ export default function HommyLayered({ reaction }) {
 
   useEffect(() => {
     if (!reaction?.sequence) return;
+    // A direct interaction must not depend on observer delivery timing.
+    setPreloadRequested(true);
     publishMotionDebug("hommy", { reactionSequenceReceived: reaction.sequence });
     ensureReactionQueue().receive(reaction);
   }, [ensureReactionQueue, reaction]);
@@ -158,6 +173,7 @@ export default function HommyLayered({ reaction }) {
 
   return (
     <div
+      ref={containerRef}
       className="hommy-layered"
       data-hommy-renderer={rigStatus === "ready" ? "layered" : "official-fallback"}
       data-hommy-motion={motionState}
@@ -172,51 +188,55 @@ export default function HommyLayered({ reaction }) {
     >
       <img
         className="hommy-official-fallback"
-        src={HOMMY_OFFICIAL_SOURCE}
+        src={fallbackSource}
+        onError={() => setFallbackSource(HOMMY_OFFICIAL_SOURCE)}
         alt=""
         draggable="false"
+        width="1254"
+        height="1254"
+        decoding="async"
       />
       {rigStatus === "ready" && (
         <div
           className="hommy-rig-pose"
           aria-hidden="true"
         >
-          <Layer source={HOMMY_LAYERS.body} className="hommy-rig-body" enabled={hasLayer("body")} />
-          <Layer source={HOMMY_LAYERS.torso} className="hommy-rig-torso" enabled={hasLayer("torso")} />
+          <Layer source={layerSources.body} className="hommy-rig-body" enabled={hasLayer("body")} />
+          <Layer source={layerSources.torso} className="hommy-rig-torso" enabled={hasLayer("torso")} />
           <div className="hommy-rig-head" ref={contactHead}>
-            <Layer source={HOMMY_LAYERS.head} className="hommy-rig-head-base" enabled={hasLayer("head")} />
-            <Layer source={HOMMY_LAYERS.headGaze} className="hommy-rig-head-gaze" layerRef={gazeHead} enabled={hasLayer("headGaze")} />
-            <Layer source={HOMMY_LAYERS.headBlink} className="hommy-rig-head-blink" enabled={hasLayer("headBlink")} />
+            <Layer source={layerSources.head} className="hommy-rig-head-base" enabled={hasLayer("head")} />
+            <Layer source={layerSources.headGaze} className="hommy-rig-head-gaze" layerRef={gazeHead} enabled={hasLayer("headGaze")} />
+            <Layer source={layerSources.headBlink} className="hommy-rig-head-blink" enabled={hasLayer("headBlink")} />
           </div>
-          <Layer source={HOMMY_LAYERS.shoulderSocket} className="hommy-rig-shoulder-socket" enabled={hasLayer("shoulderSocket")} />
+          <Layer source={layerSources.shoulderSocket} className="hommy-rig-shoulder-socket" enabled={hasLayer("shoulderSocket")} />
           <div className="hommy-rig-upper-arm" ref={upperArm}>
-            <Layer source={HOMMY_LAYERS.upperArm} enabled={hasLayer("upperArm")} />
+            <Layer source={layerSources.upperArm} enabled={hasLayer("upperArm")} />
             <Layer
-              source={HOMMY_LAYERS.shoulderRotor}
+              source={layerSources.shoulderRotor}
               className="hommy-rig-shoulder-rotor"
               layerRef={shoulderRotor}
               enabled={hasLayer("shoulderRotor")}
             />
             <div className="hommy-rig-elbow-rotor" ref={elbowRotor}>
-              <Layer source={HOMMY_LAYERS.elbowRotor} enabled={hasLayer("elbowRotor")} />
+              <Layer source={layerSources.elbowRotor} enabled={hasLayer("elbowRotor")} />
             </div>
             <div className="hommy-rig-forearm" ref={forearm}>
-              <Layer source={HOMMY_LAYERS.forearm} enabled={hasLayer("forearm")} />
+              <Layer source={layerSources.forearm} enabled={hasLayer("forearm")} />
               <div className="hommy-rig-hand" ref={hand}>
-                <Layer source={HOMMY_LAYERS.hand} enabled={hasLayer("hand")} />
+                <Layer source={layerSources.hand} enabled={hasLayer("hand")} />
               </div>
               <div className="hommy-rig-transition-hand" ref={transitionHand}>
-                <Layer source={HOMMY_LAYERS.transitionHand} enabled={hasLayer("transitionHand")} />
+                <Layer source={layerSources.transitionHand} enabled={hasLayer("transitionHand")} />
               </div>
               <div className="hommy-rig-bridge-hand" ref={bridgeHand}>
-                <Layer source={HOMMY_LAYERS.bridgeHand} enabled={hasLayer("bridgeHand")} />
+                <Layer source={layerSources.bridgeHand} enabled={hasLayer("bridgeHand")} />
               </div>
               <div className="hommy-rig-pointing-hand" ref={pointingHand}>
-                <Layer source={HOMMY_LAYERS.pointingHand} enabled={hasLayer("pointingHand")} />
+                <Layer source={layerSources.pointingHand} enabled={hasLayer("pointingHand")} />
               </div>
             </div>
           </div>
-          <Layer source={HOMMY_LAYERS.tabletForeground} className="hommy-rig-tablet" enabled={hasLayer("tabletForeground")} />
+          <Layer source={layerSources.tabletForeground} className="hommy-rig-tablet" enabled={hasLayer("tabletForeground")} />
         </div>
       )}
     </div>

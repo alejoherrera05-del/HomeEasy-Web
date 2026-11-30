@@ -106,6 +106,14 @@ This section supersedes earlier mobile rules that required the hero pin at docum
 
 - Use pnpm as the single package manager for this website. Keep `pnpm-lock.yaml` authoritative; do not reintroduce `package-lock.json` or a workspace file unless the project actually becomes a workspace.
 
+## Comprehensive audit implementation — user direction 2026-11-30
+
+- The user approved implementing the complete functional and aesthetic audit, prioritizing thorough, well-finished corrections over speed. This expands the implementation scope to the full public website, including catalogue, wallpaper, service, contact, forms, accessibility, metadata, performance and delivery checks.
+- Make the experience feel deliberately organized and useful. Replace accidental spacing, tiny labels, generic decorative patterns and duplicated information with clear hierarchy, readable controls and concrete buying guidance.
+- Carry the customer's selected room and active Hommy preferences through product selection and quotation; let the customer review them before continuing on WhatsApp. Wallpaper and visit requests must preserve their own purpose and use accurate calls to action.
+- Consolidate components, data and styles into maintainable sources, with behavioral checks for the customer journeys. Preserve the approved hero geometry, official Hommy identity, articulated gesture, corporate rose and official gold triangle.
+- This implementation authorization does not itself constitute physical Safari/iPhone evidence or independent release approval; retain those gates and document the exact validation scope.
+
 ## Social sharing and product-link identity — user direction 2026-09-02
 
 - HomeEasy link previews must look deliberately art-directed and recognizably branded, never like a generic generated interior or a ready-made Canva template.
