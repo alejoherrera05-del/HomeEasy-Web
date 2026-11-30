@@ -24,14 +24,18 @@ Las mejoras válidas de PR #23 se adaptaron a esta implementación; esta entrega
 - **Cero avisos** en la auditoría final de dependencias.
 - Comparación independiente de los veinte derivados lossless: RGBA, dimensiones e ICC idénticos a los originales.
 - QA CUA del coordinador en 1440 y 390 px; formulario 681 × 468, foco, retorno desde menú, selector móvil, Habitación y seis preferencias, metadatos e historial Atrás/Adelante.
-- **27 recorridos Playwright preparados y descubiertos** en Chromium escritorio/móvil y WebKit móvil; **pendientes de ejecución en GitHub CI**. Las pruebas interceptan WhatsApp y no envían mensajes reales.
+- **27/27 recorridos Playwright aprobados en CI #169**, en Chromium escritorio/móvil y WebKit móvil, sin reintentos ni casos flaky. Las pruebas interceptan WhatsApp y no envían mensajes reales.
 
-El bundle verificado mide 454,22 kB de JavaScript (149,93 kB gzip) y 71,44 kB de CSS (14,70 kB gzip).
+[CI #169: resultados y artefactos](https://github.com/alejoherrera05-del/HomeEasy-Web/actions/runs/46423398836). El informe identifica su head exacto; los checks de esta PR muestran el resultado del head actual.
+
+El bundle mide 454,22 kB de JavaScript y 71,44 kB de CSS (14,70 kB gzip).
 
 ## Revisión y condiciones para publicar
 
 La revisión técnica independiente de infraestructura aprobó el alcance tras corregir historial y enlaces históricos. La revisión de los componentes funcionales no mantiene bloqueadores de fuente. Los informes de diseño, rendimiento, responsive y las evidencias se conservan en `docs/audit-2026-11-30/`.
 
-La PR debe permanecer en borrador hasta completar la ejecución de CI, cerrar el gate independiente de diseño y registrar la validación física. **Requiere validación física en Safari/iPhone.** La emulación WebKit y los escenarios configurados con movimiento reducido no sustituyen esa comprobación.
+Diseño y revisiones de código aprobados dentro de su alcance. El gate permite la PR y la publicación privada de QA; el merge a main y el dominio comercial esperan la validación física. **Requiere validación física en Safari/iPhone.** La emulación WebKit y los escenarios configurados con movimiento reducido no sustituyen esa comprobación.
 
-La versión privada revisable puede usarse para esa validación; el dominio comercial requiere el gate final de publicación.
+La [versión privada revisable](https://homeeasy-persianas.alejohs5.chatgpt.site) está publicada y conserva acceso exclusivo del propietario. Puede solicitar iniciar sesión con ChatGPT. El dominio comercial conserva su versión anterior hasta cerrar el gate físico.
+
+El ajuste final de copy unifica «Solicitar visita sin costo» también en la portada, manteniendo la misma acción. Está revisado en 1440 y 390; las capturas y el build se actualizaron y el nuevo head vuelve a ejecutar CI.

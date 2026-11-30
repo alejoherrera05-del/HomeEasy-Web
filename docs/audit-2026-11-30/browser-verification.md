@@ -49,6 +49,8 @@ La reducción de 9.095.880 a 5.661.730 bytes corresponde a esos 20 archivos fuen
 
 ## Consola y límites
 
+La etiqueta `Ideal para` de la ficha se midió con estilos computados en Chromium: 13 px, `rgb(103, 103, 110)` sobre `rgb(242, 243, 244)`, opacidad 1 y contraste calculado **5,0514:1**. La auditoría anterior medía 10 px y 3,2609:1 para ese elemento. La medición acredita ese par de texto/fondo, no una certificación de accesibilidad de toda la página.
+
 La lectura de errores después de los recorridos devolvió mensajes del script de una extensión del navegador (`chrome-extension://…/content-script.bundle.js`). No se atribuyeron esos mensajes a HomeEasy; no se observó un error de aplicación en esa lectura. No se presenta como un sistema de observabilidad de producción.
 
 Los 27 recorridos automatizados deben acreditarse con la ejecución real de CI; su descubrimiento por Playwright no cuenta como ejecución. La configuración automatizada utiliza movimiento reducido y complementa la observación manual del gesto completo.

@@ -26,7 +26,7 @@ La versión reorganiza catálogo, papel de colgadura, proceso y contacto, corrig
 - [Revisión independiente de infraestructura y SEO](independent-infra-review.md).
 - [Conversión de imágenes y precarga](performance.md) y [manifest de igualdad de píxeles](performance-assets.json).
 - [Pruebas unitarias ejecutadas](unit-tests.txt), [build](build-output.txt), [instalación congelada](frozen-install.txt) y [auditoría de dependencias](dependency-audit-after.json).
-- [Casos de navegador definidos](browser-test-discovery.txt). El listado no equivale a su ejecución; el estado real se documenta en CI y en el gate final.
+- [CI real aprobado: 96 unitarias y 27 recorridos de navegador](ci-verification.md), con el commit y el run identificados. El [listado inicial](browser-test-discovery.txt) se conserva como evidencia de preparación, separado del resultado real.
 
 Las revisiones de diseño, flujos, iOS y release se conservan junto a estos documentos. Las capturas están en `screenshots/before/` y `screenshots/after/`.
 
@@ -40,6 +40,8 @@ Las revisiones de diseño, flujos, iOS y release se conservan junto a estos docu
 
 ## Validación y publicación
 
-Los controles locales acreditan 96 pruebas unitarias correctas, build y empaquetado Sites correctos y cero avisos en la auditoría de dependencias al momento de la ejecución. El PR debe ejecutar además los 27 recorridos definidos para Chromium escritorio/móvil y WebKit móvil. No se debe presentar una comprobación local o WebKit automatizado como evidencia de Safari físico.
+Los controles locales acreditan 96 pruebas unitarias correctas, build y empaquetado Sites correctos y cero avisos en la auditoría de dependencias al momento de la ejecución. [CI #169](https://github.com/alejoherrera05-del/HomeEasy-Web/actions/runs/46423398836) también aprobó las 96 pruebas y los 27 recorridos de Chromium escritorio/móvil y WebKit móvil sobre la implementación identificada en su informe. Los checks de la [PR #24](https://github.com/alejoherrera05-del/HomeEasy-Web/pull/24) muestran el estado de cada head posterior. No se presenta WebKit automatizado como evidencia de Safari físico.
+
+La [versión privada de revisión](https://homeeasy-persianas.alejohs5.chatgpt.site) conserva el acceso exclusivo del propietario; puede solicitar iniciar sesión con ChatGPT. Su publicación fue confirmada por Sites. La inspección visual acreditada corresponde a la preview local, mientras que la apertura remota mostró la puerta de acceso privado.
 
 **Requiere validación física en Safari/iPhone.** La entrega revisable en rama/PR y la versión privada de revisión no sustituyen la aprobación de producción prevista por `AGENTS.md` y el gate de release.

@@ -1,0 +1,66 @@
+# CI real de PR #24 — extracto de evidencia
+
+Run: https://github.com/alejoherrera05-del/HomeEasy-Web/actions/runs/46423398836
+Job: https://github.com/alejoherrera05-del/HomeEasy-Web/actions/runs/46423398836/job/141864063349
+Head SHA: 297b54574a0d57535d42a6bb900b46184a304adb
+Checkout de PR (merge SHA): f672c6db266dca377ffaca0db51d73636d7d5fc2
+Resultado: success
+
+## Generados y dependencias
+2026-11-30T12:56:28.7294612Z Verified 12 product pages, social SVGs and sitemap.xml
+2026-11-30T12:56:29.3133672Z No known vulnerabilities found
+
+## Unitarias y artefactos
+2026-11-30T12:56:36.1622988Z # tests 96
+2026-11-30T12:56:36.1623662Z # suites 0
+2026-11-30T12:56:36.1624303Z # pass 96
+2026-11-30T12:56:36.1624944Z # fail 0
+2026-11-30T12:56:36.1625343Z # cancelled 0
+2026-11-30T12:56:36.1625750Z # skipped 0
+2026-11-30T12:56:36.1626106Z # todo 0
+2026-11-30T12:56:36.1626549Z # duration_ms 515.640036
+2026-11-30T12:56:36.1867793Z ##[group]Run pnpm exec playwright install --with-deps chromium webkit
+
+## Recorridos de navegador
+2026-11-30T12:57:23.8951079Z Running 27 tests using 2 workers
+2026-11-30T12:57:23.8951484Z
+2026-11-30T12:57:26.2675003Z   ✓   1 [chromium-1440] › tests/browser/customer-journeys.spec.mjs:58:1 › home navigation is named, usable and preserves the home metadata (1.5s)
+2026-11-30T12:57:27.2384235Z   ✓   2 [chromium-1440] › tests/browser/customer-journeys.spec.mjs:91:1 › quotation fits a short viewport, retains keyboard focus and explains invalid fields (2.4s)
+2026-11-30T12:57:27.8305997Z   ✓   3 [chromium-1440] › tests/browser/customer-journeys.spec.mjs:125:1 › going back in Hommy focuses the previous question and retains its answer (1.5s)
+2026-11-30T12:57:31.4195720Z   ✓   5 [chromium-1440] › tests/browser/customer-journeys.spec.mjs:164:1 › catalogue selections, filters and direct refresh agree with public product metadata (3.6s)
+2026-11-30T12:57:32.1136620Z   ✓   4 [chromium-1440] › tests/browser/customer-journeys.spec.mjs:135:1 › Hommy keeps the selected room and editable preferences through quotation (4.8s)
+2026-11-30T12:57:32.9059582Z   ✓   6 [chromium-1440] › tests/browser/customer-journeys.spec.mjs:209:1 › sharing exposes a selectable canonical link when native sharing and copying fail (1.5s)
+2026-11-30T12:57:33.7708991Z   ✓   7 [chromium-1440] › tests/browser/customer-journeys.spec.mjs:237:4 › wallpaper consultation prepares the correct service request (1.6s)
+2026-11-30T12:57:34.0650651Z   ✓   9 [chromium-1440] › tests/browser/customer-journeys.spec.mjs:251:1 › the built public routes resolve and nonexistent routes keep a real 404 (275ms)
+2026-11-30T12:57:34.3853216Z   ✓   8 [chromium-1440] › tests/browser/customer-journeys.spec.mjs:237:4 › visit request prepares the correct service request (1.5s)
+2026-11-30T12:57:37.1874876Z   ✓  10 [chromium-390] › tests/browser/customer-journeys.spec.mjs:58:1 › home navigation is named, usable and preserves the home metadata (2.1s)
+2026-11-30T12:57:38.0245272Z   ✓  11 [chromium-390] › tests/browser/customer-journeys.spec.mjs:91:1 › quotation fits a short viewport, retains keyboard focus and explains invalid fields (2.7s)
+2026-11-30T12:57:38.5657660Z   ✓  12 [chromium-390] › tests/browser/customer-journeys.spec.mjs:125:1 › going back in Hommy focuses the previous question and retains its answer (1.3s)
+2026-11-30T12:57:42.3460233Z   ✓  13 [chromium-390] › tests/browser/customer-journeys.spec.mjs:135:1 › Hommy keeps the selected room and editable preferences through quotation (4.3s)
+2026-11-30T12:57:42.6476221Z   ✓  14 [chromium-390] › tests/browser/customer-journeys.spec.mjs:164:1 › catalogue selections, filters and direct refresh agree with public product metadata (4.1s)
+2026-11-30T12:57:43.4340582Z   ✓  15 [chromium-390] › tests/browser/customer-journeys.spec.mjs:209:1 › sharing exposes a selectable canonical link when native sharing and copying fail (1.1s)
+2026-11-30T12:57:44.0244059Z   ✓  16 [chromium-390] › tests/browser/customer-journeys.spec.mjs:237:4 › wallpaper consultation prepares the correct service request (1.3s)
+2026-11-30T12:57:44.2214971Z   ✓  18 [chromium-390] › tests/browser/customer-journeys.spec.mjs:251:1 › the built public routes resolve and nonexistent routes keep a real 404 (172ms)
+2026-11-30T12:57:44.6341115Z   ✓  17 [chromium-390] › tests/browser/customer-journeys.spec.mjs:237:4 › visit request prepares the correct service request (1.2s)
+2026-11-30T12:57:54.3416869Z   ✓  20 [webkit-390] › tests/browser/customer-journeys.spec.mjs:91:1 › quotation fits a short viewport, retains keyboard focus and explains invalid fields (8.4s)
+2026-11-30T12:57:56.1177519Z   ✓  19 [webkit-390] › tests/browser/customer-journeys.spec.mjs:58:1 › home navigation is named, usable and preserves the home metadata (10.1s)
+2026-11-30T12:57:57.0585011Z   ✓  21 [webkit-390] › tests/browser/customer-journeys.spec.mjs:125:1 › going back in Hommy focuses the previous question and retains its answer (2.7s)
+2026-11-30T12:58:02.3296615Z   ✓  22 [webkit-390] › tests/browser/customer-journeys.spec.mjs:135:1 › Hommy keeps the selected room and editable preferences through quotation (6.2s)
+2026-11-30T12:58:03.2810335Z   ✓  23 [webkit-390] › tests/browser/customer-journeys.spec.mjs:164:1 › catalogue selections, filters and direct refresh agree with public product metadata (6.2s)
+2026-11-30T12:58:04.6285793Z   ✓  24 [webkit-390] › tests/browser/customer-journeys.spec.mjs:209:1 › sharing exposes a selectable canonical link when native sharing and copying fail (2.3s)
+2026-11-30T12:58:06.0219883Z   ✓  25 [webkit-390] › tests/browser/customer-journeys.spec.mjs:237:4 › wallpaper consultation prepares the correct service request (2.7s)
+2026-11-30T12:58:06.2225202Z   ✓  27 [webkit-390] › tests/browser/customer-journeys.spec.mjs:251:1 › the built public routes resolve and nonexistent routes keep a real 404 (178ms)
+2026-11-30T12:58:07.1823042Z   ✓  26 [webkit-390] › tests/browser/customer-journeys.spec.mjs:237:4 › visit request prepares the correct service request (2.5s)
+2026-11-30T12:58:07.3008324Z
+2026-11-30T12:58:07.3013561Z   27 passed (44.9s)
+
+## Artefactos
+Browser evidence: https://github.com/alejoherrera05-del/HomeEasy-Web/actions/runs/46423398836/artifacts/15378969540
+SHA256: d2b707ff069b3554b074f105c5c61b2fe77e05fc1e7f25add048245ebe34ff42
+Pages: https://github.com/alejoherrera05-del/HomeEasy-Web/actions/runs/46423398836/artifacts/15379204132
+SHA256: 45be537887191148720442695b680030920141b0b139111521b123de2c65ea7d
+
+## Aviso operativo sin fallo
+2026-11-30T12:58:12.9751729Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+Estos resultados corresponden al run y SHAs indicados. No hubo cambios fuente motivados por esta ejecución. WebKit automatizado con movimiento reducido no acredita Safari/iPhone físico.

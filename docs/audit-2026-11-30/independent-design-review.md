@@ -25,7 +25,7 @@ Se compararon las seis secciones principales a 1440 × 900 y 390 × 844 CSS px. 
 
 Las primeras capturas desktop de hero y Hommy eran prematuras o correspondían al estado incorrecto; se sustituyeron y se revisaron de nuevo. La primera captura de Luz ambiente correspondía a una transición desde Privacidad; la aprobación utiliza la recaptura estable con Luz ambiente activo. No se clasificaron esos errores de captura como defectos del sitio.
 
-La captura móvil inicial precede al ajuste final del radio de botones del hero. Su composición se revisó visualmente; la restauración de los radios se comprobó en el render desktop final y en la regla compartida de hero. No hubo cambios posteriores de geometría móvil informados.
+Las capturas del hero se actualizaron de nuevo para el refinamiento final del CTA. La revisión acotada del addendum inferior cubre el texto visible y los radios restaurados tanto en escritorio como en móvil, sin cambios de geometría observados.
 
 ## Cambios que resuelven la auditoría
 
@@ -58,5 +58,17 @@ No se añadieron cifras de clientes, reseñas, garantías o superioridad comerci
 Las capturas y comprobaciones de 390 px son evidencia de navegador, no de un iPhone físico. La revisión visual estática no demuestra por sí sola la estabilidad del scroll con barras dinámicas, el teclado de iOS ni la secuencia completa de movimiento en ese dispositivo. La captura de la ficha muestra las miniaturas de fotografías; la distinción de video también se inspeccionó en su componente y estilos, sin una nueva captura del extremo de ese carril.
 
 La revisión de foco, rutas, consola y carga dinámica realizada por el coordinador se consolida por separado en el release gate. Esta aprobación no equivale a certificar la conformidad completa de accesibilidad de todo el sitio.
+
+**Requiere validación física en Safari/iPhone.**
+
+## Addendum — coherencia final del CTA de visita
+
+**APPROVED para el refinamiento de copy “Solicitar visita sin costo”.** Se revisaron de nuevo [hero desktop](screenshots/after/1440-01-hero.jpg), [Luz ambiente desktop](screenshots/after/1440-hero-ambiente.jpg) y [hero móvil](screenshots/after/390-01-hero.jpg). El texto queda completo en una línea a 1440 y 390 px, sin recortes, superposiciones ni alteración de la composición aprobada. El estado ambiente conserva la iluminación y la identidad de Hommy.
+
+El diff inspeccionado cambia únicamente el texto visible del botón; conserva estilos, estructura y onClick. “Solicitar” coincide con proceso/contacto y describe la coordinación posterior por WhatsApp. Root confirmó que el clic móvil abre “Solicita tu visita sin costo”; esta comprobación funcional se atribuye al coordinador.
+
+Root añadió también la medición computada de la etiqueta Ideal para: 13 px y contraste 5,0514:1, frente a 10 px y 3,2609:1 antes. El dato corresponde a ese elemento y está documentado en browser-verification.md.
+
+Esta aprobación visual no extiende CI #169 al siguiente commit: aquel run acredita 297b54574a0d57535d42a6bb900b46184a304adb. El head final que incluye la línea de copy debe quedar identificado por su propia ejecución de CI. No se abre ningún otro cambio de diseño.
 
 **Requiere validación física en Safari/iPhone.**

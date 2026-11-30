@@ -2,11 +2,13 @@
 
 Fecha: 30 de noviembre de 2026. Supervisor: design_review, sin implementación de código. Rama evaluada: fix/auditoria-integral-20261130. Base: 4db0a112c9a72dcd135ec833d39508f802608ede.
 
+Actualización de CI: commit de implementación 297b54574a0d57535d42a6bb900b46184a304adb; árbol 9081c16a31b475b71aba8e2a9c2cfa1bfca5b186. La ejecución real se comprobó de forma independiente mediante GitHub después de la revisión inicial.
+
 ## Decisión
 
 **APPROVED WITH DOCUMENTED LIMITATIONS — para entregar una PR revisable y publicar la versión privada de QA en el Sites owner-only existente.**
 
-La evidencia local permite presentar el trabajo para revisión y publicar ese preview privado, manteniendo su audiencia owner-only y su aislamiento de homeeasy.com.co. **No se autoriza merge a main ni publicación en el dominio comercial de producción:** IPHONE permanece pendiente y la ejecución real de CI debe incorporarse cuando concluya. La publicación privada no amplía la audiencia ni cierra IPHONE. Esta decisión se refiere al árbol de trabajo revisado; no afirma un estado verde de un commit remoto que todavía no se ha ejecutado en GitHub.
+La evidencia local y la ejecución real de CI permiten presentar el trabajo para revisión. El preview privado se publicó, según el resultado comunicado por root, manteniendo su audiencia owner-only y su aislamiento de homeeasy.com.co. **No se autoriza merge a main ni publicación en el dominio comercial de producción: IPHONE es el único gate pendiente para esa entrega comercial.** CI queda cerrado para el commit de implementación identificado arriba. La publicación privada no amplía la audiencia ni cierra IPHONE.
 
 La autorización de implementación del usuario cubre la corrección integral y la preparación de una entrega revisable. La restricción de producción procede de AGENTS.md y de homeeasy-release-gate: los gates aplicables deben estar satisfechos y la emulación no sustituye evidencia física de Safari/iPhone.
 
@@ -15,9 +17,9 @@ La autorización de implementación del usuario cubre la corrección integral y 
 | Gate | Estado a la fecha | Evidencia y límites |
 | --- | --- | --- |
 | DESIGN | Aprobado para las pantallas revisadas | Comparación independiente de seis secciones a 1440 y 390, estados adicionales de quiz, resultado, selector y formulario. Informe independent-design-review.md. |
-| IPHONE | Pendiente; no aprobado | No hay evidencia física de Safari/iPhone de esta versión. WebKit automatizado, cuando corra, será evidencia adicional y no cerrará este gate. |
-| ACCESSIBILITY | Aprobación limitada a los recorridos comprobados | Etiquetas legibles, foco visible, errores asociados y modal desplazable observados. Root verificó teclado, Escape y restitución de foco. Reduced Motion y comportamiento físico de iOS siguen sujetos a la validación pendiente. No es una certificación completa WCAG. |
-| TECHNICAL | Local aprobado; CI y publicación pendientes | 96/96 pruebas unitarias, build, instalación congelada y diff check correctos. Revisión independiente de infraestructura y rutas. 27 pruebas Playwright descubiertas, no acreditadas como ejecutadas todavía. |
+| IPHONE | Pendiente; no aprobado | No hay evidencia física de Safari/iPhone de esta versión. Los nueve casos WebKit automatizados aprobados son evidencia adicional y no cierran este gate. |
+| ACCESSIBILITY | Aprobación limitada a los recorridos comprobados | Etiquetas legibles, foco visible, errores asociados y modal desplazable observados. Root verificó teclado, Escape y restitución de foco; CI ejecutó los recorridos en tres superficies con movimiento reducido. Reduce Motion del sistema y comportamiento físico de iOS siguen sujetos a IPHONE. No es una certificación completa WCAG. |
+| TECHNICAL | Local y CI aprobados para 297b54574a0d57535d42a6bb900b46184a304adb | 96/96 unitarias y 27/27 recorridos Playwright ejecutados correctamente. Generación, audit, instalación congelada, build y empaquetado aprobados. Preview privado publicado según root; su pantalla remota requiere acceso autenticado y no fue aprobada visualmente por este gate. |
 | SEO | Aprobado en fuente, artefacto y recorridos locales revisados | Doce fichas, canonical, metadata, JSON-LD, sitemap, rutas locales y NAP revisados. R1/R2 confirmados en pruebas y por el coordinador en navegador. Verificación posterior del dominio publicado pendiente del despliegue autorizado. |
 
 ## Evidencia consolidada y atribución
@@ -32,7 +34,21 @@ independent-infra-review.md fue emitido por source_flows, distinto del implement
 
 El supervisor leyó ese informe y los archivos de evidencia; no presenta sus comandos como ejecutados de nuevo por él. El log integrado unit-tests.txt contiene **96 pruebas aprobadas, cero fallos, cero omitidas**. build-output.txt registra Vite 6.4.6, salida en dist/client y empaquetado de Sites. frozen-install.txt registra instalación con lockfile congelado. dependency-audit-after.json informa cero vulnerabilidades en esa ejecución del registro; no constituye una garantía permanente sobre dependencias futuras.
 
-browser-test-discovery.txt enumera **27 casos** repartidos entre Chromium 1440, Chromium 390 y WebKit 390. Ese archivo es un listado, no un resultado de ejecución. La configuración usa reducedMotion: reduce, por lo que una ejecución verde tampoco probará por sí sola toda la animación normal.
+browser-test-discovery.txt enumera **27 casos** repartidos entre Chromium 1440, Chromium 390 y WebKit 390. Ese archivo sigue siendo un listado; la prueba de ejecución es el run real descrito a continuación. La configuración usa reducedMotion: reduce, por lo que su aprobación no demuestra por sí sola toda la animación normal ni el movimiento en un iPhone físico.
+
+### CI real comprobada de forma independiente
+
+El supervisor consultó GitHub para el commit 297b54574a0d57535d42a6bb900b46184a304adb y confirmó que [HomeEasy Web CI #169](https://github.com/alejoherrera05-del/HomeEasy-Web/actions/runs/46423398836), run 46423398836, terminó con status completed y conclusion success. Revisó los pasos y obtuvo directamente los logs del job verify 141864063349.
+
+El log identifica el checkout de integración f672c6db266dca377ffaca0db51d73636d7d5fc2, que combina el head 297b54574a0d57535d42a6bb900b46184a304adb con la base 4db0a112c9a72dcd135ec833d39508f802608ede. Confirma doce fichas/SVGs/sitemap verificados, ninguna vulnerabilidad conocida devuelta, build correcto, **96/96 unitarias con cero fallos y omisiones**, y **27 passed (44.9s)**. Se contaron nueve casos aprobados por cada proyecto: Chromium 1440, Chromium 390 y WebKit 390. No aparecen reintentos ni casos flaky en los logs revisados.
+
+Todos los pasos del job, incluida la conservación de evidencia y el empaquetado del artefacto Pages, finalizaron correctamente. El workflow de esta PR no publica el dominio comercial. [ci-verification.md](ci-verification.md) y [ci-real-evidence.txt](ci-real-evidence.txt) conservan el resultado y los extractos de evidencia. Esta comprobación cierra el pendiente de CI de la revisión inicial para el commit indicado; una actualización posterior de documentación no cambia el alcance de la identidad de código aquí validada.
+
+### Publicación privada de QA
+
+Root comunicó una publicación succeeded del Sites owner-only existente en [homeeasy-persianas.alejohs5.chatgpt.site](https://homeeasy-persianas.alejohs5.chatgpt.site), con el árbol 9081c16a31b475b71aba8e2a9c2cfa1bfca5b186, coincidente con el árbol local del commit de implementación revisado. Se mantiene la audiencia privada y no se modificó el dominio comercial.
+
+Al abrir la URL, root encontró la pantalla de acceso privado. **No se afirma QA visual de la página remota autenticada:** la aprobación visual de este informe procede de los renders locales revisados. La publicación succeeded y la identidad del árbol no sustituyen una inspección de pantalla remota ni la validación física de Safari/iPhone.
 
 ### Comprobaciones de navegador comunicadas por root
 
@@ -64,15 +80,14 @@ Los archivos de ese conjunto pasan de 9.095.880 a 5.661.730 bytes: diferencia de
 8. Identidad de rutas, metadata y contenido estático coherente al navegar y compartir.
 9. Dependencias actualizadas y CI de verificación separado del despliegue de main.
 
-## Bloqueadores para merge y producción
+## Único bloqueo pendiente para merge y producción comercial
 
 | Pendiente | Responsable | Evidencia necesaria para cerrarlo |
 | --- | --- | --- |
-| CI real del commit de la PR | Root / mantenedor | Enlace y resultado de GitHub Actions con generación, audit, build, unitarias y 27 casos de navegador. Investigar y corregir fallos; no reemplazar su resultado por pruebas listadas. |
 | Safari/iPhone físico | Usuario o QA con dispositivo, coordinado por root | Evidencia sobre el preview exacto: primera carga y primer scroll; barras expandidas/contraídas; cuatro estados reversibles del hero y permanencia de ambiente; gesto de tablet y retorno a idle; Reduce Motion activado/desactivado; teclado, formulario y rotación. |
 
-No se solicita una nueva decisión estética. La dirección está implementada y fue revisada. La siguiente validación debe resolver esos dos pendientes concretos, sin abrir otro rediseño.
+No se solicita una nueva decisión estética. La dirección está implementada y fue revisada; CI real está aprobada para el commit indicado. La siguiente validación debe resolver IPHONE sobre el preview privado, sin abrir otro rediseño.
 
-La página comercial publicada y sus rutas deberán comprobarse después de un despliegue autorizado a producción. El 404 local y el build no acreditan por sí solos el estado del dominio público. Mientras tanto se admite la publicación privada de QA en el Sites owner-only existente y la entrega de la PR, manteniendo esta decisión limitada y los gates pendientes visibles. La retención de producción se refiere a main y homeeasy.com.co, no a ese preview privado aislado.
+La página comercial publicada y sus rutas deberán comprobarse después de un despliegue autorizado a producción. El 404 local y CI no acreditan por sí solos el estado futuro del dominio público. La publicación privada de QA y la entrega de la PR quedan admitidas bajo esta decisión limitada. La retención de producción se refiere a main y homeeasy.com.co por IPHONE pendiente, no al preview privado aislado ya publicado.
 
 **Requiere validación física en Safari/iPhone.**
