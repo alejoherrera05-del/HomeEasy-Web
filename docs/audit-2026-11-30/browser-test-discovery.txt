@@ -1,0 +1,29 @@
+Listing tests:
+  [chromium-1440] › customer-journeys.spec.mjs:58:1 › home navigation is named, usable and preserves the home metadata
+  [chromium-1440] › customer-journeys.spec.mjs:91:1 › quotation fits a short viewport, retains keyboard focus and explains invalid fields
+  [chromium-1440] › customer-journeys.spec.mjs:125:1 › going back in Hommy focuses the previous question and retains its answer
+  [chromium-1440] › customer-journeys.spec.mjs:135:1 › Hommy keeps the selected room and editable preferences through quotation
+  [chromium-1440] › customer-journeys.spec.mjs:164:1 › catalogue selections, filters and direct refresh agree with public product metadata
+  [chromium-1440] › customer-journeys.spec.mjs:209:1 › sharing exposes a selectable canonical link when native sharing and copying fail
+  [chromium-1440] › customer-journeys.spec.mjs:237:4 › wallpaper consultation prepares the correct service request
+  [chromium-1440] › customer-journeys.spec.mjs:237:4 › visit request prepares the correct service request
+  [chromium-1440] › customer-journeys.spec.mjs:251:1 › the built public routes resolve and nonexistent routes keep a real 404
+  [chromium-390] › customer-journeys.spec.mjs:58:1 › home navigation is named, usable and preserves the home metadata
+  [chromium-390] › customer-journeys.spec.mjs:91:1 › quotation fits a short viewport, retains keyboard focus and explains invalid fields
+  [chromium-390] › customer-journeys.spec.mjs:125:1 › going back in Hommy focuses the previous question and retains its answer
+  [chromium-390] › customer-journeys.spec.mjs:135:1 › Hommy keeps the selected room and editable preferences through quotation
+  [chromium-390] › customer-journeys.spec.mjs:164:1 › catalogue selections, filters and direct refresh agree with public product metadata
+  [chromium-390] › customer-journeys.spec.mjs:209:1 › sharing exposes a selectable canonical link when native sharing and copying fail
+  [chromium-390] › customer-journeys.spec.mjs:237:4 › wallpaper consultation prepares the correct service request
+  [chromium-390] › customer-journeys.spec.mjs:237:4 › visit request prepares the correct service request
+  [chromium-390] › customer-journeys.spec.mjs:251:1 › the built public routes resolve and nonexistent routes keep a real 404
+  [webkit-390] › customer-journeys.spec.mjs:58:1 › home navigation is named, usable and preserves the home metadata
+  [webkit-390] › customer-journeys.spec.mjs:91:1 › quotation fits a short viewport, retains keyboard focus and explains invalid fields
+  [webkit-390] › customer-journeys.spec.mjs:125:1 › going back in Hommy focuses the previous question and retains its answer
+  [webkit-390] › customer-journeys.spec.mjs:135:1 › Hommy keeps the selected room and editable preferences through quotation
+  [webkit-390] › customer-journeys.spec.mjs:164:1 › catalogue selections, filters and direct refresh agree with public product metadata
+  [webkit-390] › customer-journeys.spec.mjs:209:1 › sharing exposes a selectable canonical link when native sharing and copying fail
+  [webkit-390] › customer-journeys.spec.mjs:237:4 › wallpaper consultation prepares the correct service request
+  [webkit-390] › customer-journeys.spec.mjs:237:4 › visit request prepares the correct service request
+  [webkit-390] › customer-journeys.spec.mjs:251:1 › the built public routes resolve and nonexistent routes keep a real 404
+Total: 27 tests in 1 file

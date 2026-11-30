@@ -1,0 +1,104 @@
+/* The approved rig, stage framing and question interaction are retained in
+   approved-experience.css. This file owns only the surrounding hierarchy. */
+
+.recommender.section-shell {
+  width: min(var(--he-shell), calc(100% - var(--he-gutter) * 2));
+  margin-inline: auto;
+  padding-block: var(--section-space);
+}
+
+.recommender-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  width: 100%;
+  max-width: none;
+  margin-bottom: 32px;
+}
+
+.recommender-heading h2 {
+  max-width: 20ch;
+  margin: 0;
+  font-size: clamp(38px, 3.6vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+  font-weight: 600;
+}
+
+.recommender-heading .section-label {
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--rose-dark);
+}
+
+.recommender-heading > p {
+  max-width: 35ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.question-top {
+  font-size: 12px;
+}
+
+.recommendation-facts small {
+  font-size: 12px;
+}
+
+.recommendation-facts strong {
+  font-size: 15px;
+}
+
+.fit-reasons li, .recommendation-note {
+  font-size: 14px;
+}
+
+.result-alternatives > span {
+  font-size: 12px;
+}
+
+.result-alternatives button {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.result-actions .text-button, .question-nav .text-button {
+  min-height: 44px;
+}
+
+@media (min-width: 761px) {
+  .choice-grid button strong {
+    font-size: 15px;
+  }
+  .choice-grid button small {
+    font-size: 13px;
+  }
+  .question-nav {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .recommender-heading {
+    display: block;
+    margin-bottom: 24px;
+  }
+  .recommender-heading h2 {
+    max-width: 19ch;
+    font-size: clamp(32px, 9.2vw, 38px);
+    line-height: 1.12;
+  }
+  .recommender-heading > p {
+    display: none;
+  }
+  .recommender-heading .section-label {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .result-lede {
+    font-size: 16px;
+  }
+}

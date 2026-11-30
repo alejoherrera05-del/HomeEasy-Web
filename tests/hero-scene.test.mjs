@@ -127,9 +127,14 @@ test("stage controls use the matching desktop profile without changing mobile ta
 
 test("numeric scrub settles naturally after leave without intercepting physical input", async () => {
   const source = await readFile(new URL("../src/hero/useSheerScrollTimeline.js", import.meta.url), "utf8");
-  const appSource = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  const appSources = await Promise.all([
+    "App.jsx",
+    "components/Header.jsx",
+    "components/Recommender.jsx",
+    "components/Products.jsx",
+  ].map((path) => readFile(new URL(`../src/${path}`, import.meta.url), "utf8")));
   const supportSource = await readFile(new URL("../src/motionSupport.js", import.meta.url), "utf8");
-  const visualStyles = await readFile(new URL("../src/visual-qa-fixes.css", import.meta.url), "utf8");
+  const baseStyles = await readFile(new URL("../src/styles/base.css", import.meta.url), "utf8");
   const onLeaveStart = source.indexOf("onLeave:");
   const onLeaveBackStart = source.indexOf("onLeaveBack:");
   const onScrubCompleteStart = source.indexOf("onScrubComplete:");
@@ -156,23 +161,27 @@ test("numeric scrub settles naturally after leave without intercepting physical 
   assert.match(onScrubComplete, /self\.progress\s*>=\s*0\.9999[\s\S]*?settleEndpoint\(self,\s*1\)/);
   assert.match(onScrubComplete, /self\.progress\s*<=\s*0\.0001[\s\S]*?settleEndpoint\(self,\s*0\)/);
 
-  const interactionSource = `${source}\n${appSource}\n${supportSource}`;
+  const interactionSource = `${source}\n${appSources.join("\n")}\n${supportSource}`;
   assert.doesNotMatch(interactionSource, /addEventListener\(\s*["'`](?:wheel|touchmove)["'`]/);
   assert.doesNotMatch(source, /(?:window|document|document\.documentElement|document\.body)\.scrollTop\s*=/);
-  assert.match(visualStyles, /:root\s*\{\s*scroll-behavior:\s*auto\s*;?\s*\}/);
+  const globalBaseStyles = baseStyles.slice(0, baseStyles.indexOf("@media"));
+  assert.equal(optionalCssDeclaration(cssRule(globalBaseStyles, ":root"), "scroll-behavior"), "auto");
 });
 
 test("desktop has one CSS-only Hommy checkpoint with exact header clearance", async () => {
-  const [baseStyles, heroStyles, visualStyles, hommyStyles] = await Promise.all([
-    readFile(new URL("../src/styles.css", import.meta.url), "utf8"),
+  const [baseStyles, foundationStyles, heroStyles, visualStyles, recommenderStyles, hommyStyles] = await Promise.all([
+    readFile(new URL("../src/styles/base.css", import.meta.url), "utf8"),
+    readFile(new URL("../src/styles/approved-foundation.css", import.meta.url), "utf8"),
     readFile(new URL("../src/hero/heroScene.css", import.meta.url), "utf8"),
-    readFile(new URL("../src/visual-qa-fixes.css", import.meta.url), "utf8"),
+    readFile(new URL("../src/styles/approved-experience.css", import.meta.url), "utf8"),
+    readFile(new URL("../src/styles/recommender.css", import.meta.url), "utf8"),
     readFile(new URL("../src/components/hommy-layered.css", import.meta.url), "utf8"),
   ]);
   const desktopQuery = "@media (min-width: 761px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
-  const desktopSnap = extractCssBlock(visualStyles, desktopQuery);
-  const rootRule = cssRule(desktopSnap, "html");
-  const recommenderRule = cssRule(desktopSnap, "#recomendador");
+  const desktopRoot = extractCssBlock(baseStyles, desktopQuery);
+  const desktopCheckpoint = extractCssBlock(visualStyles, desktopQuery);
+  const rootRule = cssRule(desktopRoot, "html");
+  const recommenderRule = cssRule(desktopCheckpoint, "#recomendador");
 
   assert.equal(optionalCssDeclaration(rootRule, "scroll-snap-type"), "y proximity");
   assert.equal(optionalCssDeclaration(recommenderRule, "scroll-snap-align"), "start");
@@ -185,7 +194,7 @@ test("desktop has one CSS-only Hommy checkpoint with exact header clearance", as
   assert.equal(headerHeight, 82);
   assert.equal(scrollPadding + scrollMargin, headerHeight);
 
-  const allStyles = [baseStyles, heroStyles, visualStyles, hommyStyles].join("\n");
+  const allStyles = [baseStyles, foundationStyles, heroStyles, visualStyles, recommenderStyles, hommyStyles].join("\n");
   const stopRules = cssRules(allStyles).filter(({ declarations }) => (
     optionalCssDeclaration(declarations, "scroll-snap-stop") === "always"
   ));
@@ -197,14 +206,16 @@ test("desktop has one CSS-only Hommy checkpoint with exact header clearance", as
   // The only vertical snap rule is gated by desktop width and no-preference,
   // so neither iPhone nor Reduced Motion can become a navigation trap.
   assert.match(visualStyles, /@media \(min-width: 761px\) and \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\)/);
-  const reducedMotion = extractCssBlock(visualStyles, "@media (prefers-reduced-motion: reduce)");
+  const reducedMotion = [baseStyles, visualStyles].map((sheet) => (
+    extractCssBlock(sheet, "@media (prefers-reduced-motion: reduce)")
+  )).join("\n");
   assert.doesNotMatch(reducedMotion, /scroll-snap-stop\s*:\s*always|scroll-snap-type\s*:\s*y/);
 });
 
 test("mobile has a stable native pre-pin before the blind timeline begins", async () => {
   const source = await readFile(new URL("../src/hero/useSheerScrollTimeline.js", import.meta.url), "utf8");
   const heroStyles = await readFile(new URL("../src/hero/heroScene.css", import.meta.url), "utf8");
-  const visualStyles = await readFile(new URL("../src/visual-qa-fixes.css", import.meta.url), "utf8");
+  const visualStyles = await readFile(new URL("../src/styles/approved-experience.css", import.meta.url), "utf8");
   assert.equal(HERO_MOBILE_PRE_PIN, 112);
   assert.ok(HERO_MOBILE_PRE_PIN >= 90 && HERO_MOBILE_PRE_PIN <= 140);
   assert.equal(getHeroPinStart(mobileView(742)), 112);
@@ -233,7 +244,7 @@ test("the blind reads as fabric without becoming blackout", async () => {
 
 test("Hommy LED uses the approved canvas as its responsive mask", async () => {
   const component = await readFile(new URL("../src/hero/HomeEasyHero.jsx", import.meta.url), "utf8");
-  const styles = await readFile(new URL("../src/visual-qa-fixes.css", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../src/styles/approved-experience.css", import.meta.url), "utf8");
   assert.equal((component.match(/src=\{HERO_SCENE\.assets\.hommy\}/g) ?? []).length, 2);
   assert.match(component, /hommy-hero hommy-face-led-overlay/);
   assert.match(styles, /\.hommy-face-led-overlay\s*\{[\s\S]*?mask-image:\s*radial-gradient/);

@@ -43,12 +43,12 @@ export const HERO_SCENE = {
   },
   assets: {
     roomBase: "/assets/hero-scene-v2/room-empty-straight.webp",
-    furnitureGroup: "/assets/hero-scene-v6/furniture-original.png",
-    sideTable: "/assets/hero-scene-v6/side-table-original.png",
-    plant: "/assets/hero-scene-v6/plant-original.png",
+    furnitureGroup: "/assets/hero-scene-v6/furniture-original.lossless.webp",
+    sideTable: "/assets/hero-scene-v6/side-table-original.lossless.webp",
+    plant: "/assets/hero-scene-v6/plant-original.lossless.webp",
     lamp: "/assets/hero-scene-v2/lamp-complete.webp",
     lampOn: "/assets/hero-scene-v2/lamp-on.webp",
-    hommy: "/assets/hommy-hero-approved.png",
+    hommy: "/assets/hommy-hero-approved.lossless.webp",
   },
   windows: [
     {

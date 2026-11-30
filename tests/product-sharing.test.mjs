@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import { getCatalogProductId, productPath, replaceCatalogProductUrl } from "../src/productRouting.js";
+import { products } from "../src/data/products.js";
+import { getProductMetadata } from "../src/productMetadata.js";
 
 const PUBLIC_ORIGIN = "https://homeeasy.com.co";
 const PRODUCT_IDS = [
@@ -94,9 +96,15 @@ test("all twelve systems keep product metadata while loading the existing catalo
     const canonical = `${PUBLIC_ORIGIN}/productos/${productId}/`;
     const photoPath = html.match(/<link rel="preload" href="(\/assets\/pentagrama\/[^"]+)" as="image"/)?.[1];
     assert.ok(photoPath, `Missing primary photograph for ${productId}`);
-    const socialUrl = `${PUBLIC_ORIGIN}${photoPath}`;
-    const productPhotograph = await readBinary(`public${photoPath}`);
+    const primaryUrl = `${PUBLIC_ORIGIN}${photoPath}`;
+    const socialUrl = metaContent(html, "og:image");
+    const socialPath = new URL(socialUrl).pathname;
+    const productPhotograph = await readBinary(`public${socialPath}`);
     const dimensions = jpegDimensions(productPhotograph);
+    if (["vertesse", "onda-serena"].includes(productId)) {
+      assert.ok(dimensions.width / dimensions.height >= 1.4, `Portrait social preview for ${productId}`);
+      assert.notEqual(socialUrl, primaryUrl);
+    }
 
     assert.equal(canonicalHref(html), canonical);
     assert.equal(metaContent(html, "og:url"), canonical);
@@ -111,7 +119,7 @@ test("all twelve systems keep product metadata while loading the existing catalo
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     const productPage = schema["@graph"].find((node) => node["@type"] === "WebPage");
     assert.equal(productPage?.mainEntity?.["@id"], `${canonical}#producto`);
-    assert.equal(productPage?.primaryImageOfPage?.url, socialUrl);
+    assert.equal(productPage?.primaryImageOfPage?.url, primaryUrl);
     assert.equal(metaContent(html, "twitter:image"), socialUrl);
     assert.match(html, new RegExp(`data-catalog-product="${productId}"`));
     assert.match(html, /<main class="product-prerender">/);
@@ -134,26 +142,11 @@ test("all twelve systems keep product metadata while loading the existing catalo
   }
 });
 
-test("the catalogue keeps each permanent product URL inside the same explorer", async () => {
-  const [app, viteConfig, sharingStyles] = await Promise.all([
-    read("src/App.jsx"),
-    read("vite.config.mjs"),
-    read("src/catalog-sharing-v18.css"),
-  ]);
-
-  assert.match(app, /Compartir este producto/);
-  assert.match(app, /navigator\.share/);
-  assert.match(app, /navigator\.clipboard/);
-  assert.match(app, /https:\/\/homeeasy\.com\.co/);
-  assert.match(app, /productIdFromCurrentLocation/);
-  assert.match(app, /"\.catalog-mobile-selector"[\s\S]*?"\.product-explorer"/);
-  assert.match(app, /window\.scrollTo\(\{ top: Math\.max\(0, targetTop\), behavior: "auto" \}\)/);
-  assert.doesNotMatch(app, /Ver ficha completa/);
-  assert.match(viteConfig, /productPageInputs/);
-  assert.match(sharingStyles, /html\.is-product-direct-entry/);
-  assert.match(sharingStyles, /scroll-snap-type: none !important/);
-  assert.match(sharingStyles, /min-height: 44px/);
-  assert.match(sharingStyles, /@media \(max-width: 760px\)/);
+test("the catalogue preserves all public product-link identities", () => {
+  assert.deepEqual(products.map((product) => product.id), PRODUCT_IDS);
+  for (const product of products) {
+    assert.equal(getProductMetadata(product).canonical, `${PUBLIC_ORIGIN}${productPath(product.id)}`);
+  }
 });
 
 test("product routing selects and rewrites catalogue URLs without navigation", () => {

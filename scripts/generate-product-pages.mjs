@@ -2,47 +2,31 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { products } from "../src/data/products.js";
+import { PUBLIC_ORIGIN, PRODUCT_SHARE_PHOTOS, getProductMetadata, productStructuredData } from "../src/productMetadata.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const appPath = path.join(root, "src", "App.jsx");
 const publicDirectory = path.join(root, "public");
 const productsDirectory = path.join(root, "productos");
 const productSocialDirectory = path.join(publicDirectory, "assets", "og-products");
-const publicOrigin = "https://homeeasy.com.co";
-const lastModified = "2026-11-14";
-const unchangedLocalPagesLastModified = "2026-09-02";
+const publicOrigin = PUBLIC_ORIGIN;
+const lastModified = "2026-11-30";
+const localPagesLastModified = "2026-11-30";
 
-const photo = (src, label, alt) => ({ type: "image", src, label, alt });
-const officialVideo = (id, title, duration) => ({
-  type: "video",
-  id,
-  title,
-  duration,
-  label: "Video oficial",
-});
+const checkOnly = process.argv.includes("--check");
+const staleOutputs = [];
 
-function readProductsFromApp(source) {
-  const declaration = "const products = ";
-  const start = source.indexOf(declaration);
-  const nextDeclaration = source.indexOf("const recommenderQuestions", start);
-
-  if (start < 0 || nextDeclaration < 0) {
-    throw new Error("Could not locate the HomeEasy product catalogue in src/App.jsx");
+async function emit(outputPath, content) {
+  if (checkOnly) {
+    const current = await readFile(outputPath, "utf8").catch((error) => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+    if (current !== content) staleOutputs.push(path.relative(root, outputPath));
+    return;
   }
-
-  const expressionStart = source.indexOf("[", start);
-  const catalogueSource = source.slice(expressionStart, nextDeclaration);
-  const expressionEnd = catalogueSource.lastIndexOf("];");
-  if (expressionEnd < 0) throw new Error("Could not locate the end of the HomeEasy product catalogue");
-  const expression = catalogueSource.slice(0, expressionEnd + 1);
-  const loadCatalogue = Function("photo", "officialVideo", `return (${expression});`);
-  const products = loadCatalogue(photo, officialVideo);
-
-  if (!Array.isArray(products) || products.length !== 12) {
-    throw new Error(`Expected 12 HomeEasy products, received ${products?.length ?? "none"}`);
-  }
-
-  return products;
+  await mkdir(path.dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, content, "utf8");
 }
 
 function escapeHtml(value) {
@@ -126,69 +110,17 @@ async function primaryImageData(product) {
   };
 }
 
-function productJsonLd(product, canonical, image) {
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        "@id": `${canonical}#producto`,
-        name: product.name,
-        description: product.short,
-        image: [image.absoluteUrl],
-        category: "Persianas y cortinas",
-        url: canonical,
-        brand: {
-          "@type": "Brand",
-          name: "Pentagrama",
-        },
-        additionalProperty: [
-          { "@type": "PropertyValue", name: "Ideal para", value: product.ideal },
-          { "@type": "PropertyValue", name: "Materiales", value: product.material },
-          { "@type": "PropertyValue", name: "Accionamiento", value: product.control },
-          { "@type": "PropertyValue", name: "Sistema", value: product.system },
-        ],
-      },
-      {
-        "@type": "WebPage",
-        "@id": `${canonical}#pagina`,
-        url: canonical,
-        name: `${product.name} en Popayán | HomeEasy`,
-        description: product.short,
-        inLanguage: "es-CO",
-        isPartOf: { "@id": `${publicOrigin}/#website` },
-        mainEntity: { "@id": `${canonical}#producto` },
-        primaryImageOfPage: {
-          "@type": "ImageObject",
-          url: image.absoluteUrl,
-          ...(image.dimensions || {}),
-        },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "HomeEasy",
-            item: `${publicOrigin}/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Persianas en Popayán",
-            item: `${publicOrigin}/persianas-popayan/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: product.name,
-            item: canonical,
-          },
-        ],
-      },
-    ],
-  };
+async function socialImageData(product, primary) {
+  const targetPath = PRODUCT_SHARE_PHOTOS[product.id];
+  if (!targetPath) return primary;
+  const photo = product.media.find((item) => item.type === "image" && item.src === targetPath);
+  if (!photo) throw new Error(`Unknown share image for ${product.id}: ${targetPath}`);
+  const result = await primaryImageData({ ...product, media: [photo] });
+  const { width, height } = result.dimensions || {};
+  if (!width || !height || width / height < 1.4) {
+    throw new Error(`The social photograph for ${product.id} is not horizontal`);
+  }
+  return result;
 }
 
 function splitCardTitle(name) {
@@ -276,15 +208,15 @@ function productSocialCard(product, image, index) {
 `;
 }
 
-function productPage(product, image) {
-  const canonical = `${publicOrigin}/productos/${product.id}/`;
-  const title = `${product.name} en Popayán | HomeEasy`;
-  const description = `${product.short} Conoce materiales, accionamiento y usos con HomeEasy en Popayán.`;
-  const socialImageUrl = image.absoluteUrl;
-  const socialImageAlt = image.alt;
+function productPage(product, image, socialImage = image) {
+  const { canonical, title, description } = getProductMetadata(product);
+  const socialImageUrl = socialImage.absoluteUrl;
+  const socialImageAlt = socialImage.alt;
   const imageWidth = image.dimensions?.width;
   const imageHeight = image.dimensions?.height;
-  if (!imageWidth || !imageHeight) throw new Error(`No image dimensions for ${product.id}`);
+  const socialWidth = socialImage.dimensions?.width;
+  const socialHeight = socialImage.dimensions?.height;
+  if (!imageWidth || !imageHeight || !socialWidth || !socialHeight) throw new Error(`No image dimensions for ${product.id}`);
   const whatsappLink = `https://wa.me/573334319374?text=${encodeURIComponent(`Hola HomeEasy, quiero cotizar ${product.name}.`)}`;
 
   return `<!doctype html>
@@ -320,9 +252,9 @@ function productPage(product, image) {
   <meta property="og:url" content="${canonical}" />
   <meta property="og:image" content="${socialImageUrl}" />
   <meta property="og:image:secure_url" content="${socialImageUrl}" />
-  <meta property="og:image:type" content="${image.mimeType}" />
-  <meta property="og:image:width" content="${imageWidth}" />
-  <meta property="og:image:height" content="${imageHeight}" />
+  <meta property="og:image:type" content="${socialImage.mimeType}" />
+  <meta property="og:image:width" content="${socialWidth}" />
+  <meta property="og:image:height" content="${socialHeight}" />
   <meta property="og:image:alt" content="${escapeHtml(socialImageAlt)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(title)}" />
@@ -331,7 +263,7 @@ function productPage(product, image) {
   <meta name="twitter:image:alt" content="${escapeHtml(socialImageAlt)}" />
 
   <script type="application/ld+json">
-${jsonForHtml(productJsonLd(product, canonical, image))}
+${jsonForHtml(productStructuredData(product, image.dimensions))}
   </script>
   <title>${escapeHtml(title)}</title>
 </head>
@@ -386,7 +318,7 @@ function sitemap(products, images) {
   </url>
   <url>
     <loc>${publicOrigin}/persianas-popayan/</loc>
-    <lastmod>${unchangedLocalPagesLastModified}</lastmod>
+    <lastmod>${localPagesLastModified}</lastmod>
     <image:image>
       <image:loc>${publicOrigin}/assets/pentagrama/sheer-elegance-room-official.jpg</image:loc>
     </image:image>
@@ -399,7 +331,7 @@ function sitemap(products, images) {
   </url>
   <url>
     <loc>${publicOrigin}/papel-de-colgadura-popayan/</loc>
-    <lastmod>${unchangedLocalPagesLastModified}</lastmod>
+    <lastmod>${localPagesLastModified}</lastmod>
     <image:image>
       <image:loc>${publicOrigin}/assets/wallpaper-room.jpg</image:loc>
     </image:image>
@@ -409,25 +341,27 @@ ${productEntries}
 `;
 }
 
-const appSource = await readFile(appPath, "utf8");
-const products = readProductsFromApp(appSource);
 const images = new Map();
 
-await mkdir(productsDirectory, { recursive: true });
-await mkdir(productSocialDirectory, { recursive: true });
+if (!Array.isArray(products) || products.length !== 12) {
+  throw new Error(`Expected 12 HomeEasy products, received ${products?.length ?? "none"}`);
+}
 
 for (const [index, product] of products.entries()) {
   const image = await primaryImageData(product);
+  const socialImage = await socialImageData(product, image);
   images.set(product.id, image);
-  await writeFile(
+  await emit(
     path.join(productSocialDirectory, `${product.id}.svg`),
     productSocialCard(product, image, index),
-    "utf8",
   );
   const outputDirectory = path.join(productsDirectory, product.id);
-  await mkdir(outputDirectory, { recursive: true });
-  await writeFile(path.join(outputDirectory, "index.html"), productPage(product, image), "utf8");
+  await emit(path.join(outputDirectory, "index.html"), productPage(product, image, socialImage));
 }
 
-await writeFile(path.join(publicDirectory, "sitemap.xml"), sitemap(products, images), "utf8");
-console.log(`Generated ${products.length} product pages and sitemap.xml`);
+await emit(path.join(publicDirectory, "sitemap.xml"), sitemap(products, images));
+if (staleOutputs.length) {
+  console.error("Generated files differ from their sources:\n" + staleOutputs.join("\n"));
+  throw new Error("Run pnpm run generate:products and include the generated files in the change.");
+}
+console.log(`${checkOnly ? "Verified" : "Generated"} ${products.length} product pages, social SVGs and sitemap.xml`);

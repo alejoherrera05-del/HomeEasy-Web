@@ -1,10 +1,10 @@
 name: HomeEasy Web CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,8 +16,9 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-
+    timeout-minutes: 20
+    env:
+      HOMEEASY_REQUIRE_DIST: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,46 +28,42 @@ jobs:
         with:
           node-version: 22
 
-      - name: Enable pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@9 --activate
+      - name: Enable the repository pnpm version
+        run: corepack enable
 
-      - name: Install dependencies
+      - name: Install exact dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Generate canonical product pages and sitemap before validation
-        run: node scripts/generate-product-pages.mjs
+      - name: Verify committed generated content before any regeneration
+        run: pnpm run check:generated
 
-      - name: Test hero scene
-        run: pnpm run test:hero
+      - name: Audit installed dependencies
+        run: pnpm audit --audit-level=low
 
-      - name: Test Hommy recommender
-        run: pnpm run test:hommy
-
-      - name: Test iPhone and motion hardening
-        run: pnpm run test:motion
-
-      - name: Test mobile catalog
-        run: pnpm run test:catalog
-
-      - name: Test product links and sharing metadata
-        run: pnpm run test:sharing
-
-      - name: Test local trust and SEO contract
-        run: pnpm run test:trust
-
-      - name: Test search metadata
-        run: pnpm run test:seo
-
-      - name: Build production site
+      - name: Build the artifact that will be tested and deployed
         run: pnpm run build
 
-      - name: Verify built local trust and SEO contract
-        run: HOMEEASY_REQUIRE_DIST=1 pnpm run test:trust
+      - name: Test every unit, routing, metadata and packaging regression
+        run: pnpm run test:unit
 
-      - name: Verify built product routes and social cards
-        run: HOMEEASY_REQUIRE_DIST=1 pnpm run test:sharing
+      - name: Install browser test engines
+        run: pnpm exec playwright install --with-deps chromium webkit
 
-      - name: Test hosting worker
-        run: pnpm run test:sites
+      - name: Test customer journeys in desktop and mobile browsers
+        run: pnpm run test:browser
+
+      - name: Keep browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homeeasy-browser-evidence-${{ github.sha }}
+          path: |
+            work/playwright-report/
+            work/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Package the verified Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/client

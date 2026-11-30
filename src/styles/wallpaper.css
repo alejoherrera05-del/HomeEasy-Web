@@ -1,0 +1,144 @@
+.wallpaper {
+  scroll-margin-top: 0;
+  border-top: 1px solid var(--line);
+}
+
+.wallpaper-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, .75fr);
+  align-items: end;
+  gap: clamp(32px, 5vw, 64px);
+  margin-bottom: 32px;
+}
+
+.wallpaper-heading h2 {
+  max-width: 22ch;
+  margin: 0;
+}
+
+.wallpaper-heading .eyebrow {
+  color: var(--rose-dark);
+  font-size: 13px;
+}
+
+.wallpaper-lead > p {
+  max-width: 39ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.wallpaper-lead .text-button {
+  margin-top: 12px;
+  font-size: 15px;
+}
+
+.wallpaper-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.wallpaper-comparison figure {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #ddd9d4;
+}
+
+.wallpaper-comparison figure::after {
+  content: "";
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(to top, #181514bf, #18151400);
+  pointer-events: none;
+}
+
+.wallpaper-comparison img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wallpaper-comparison figcaption {
+  position: absolute;
+  z-index: 1;
+  right: 24px;
+  bottom: 24px;
+  left: 24px;
+  display: grid;
+  gap: 8px;
+  color: #fff;
+}
+
+.wallpaper-comparison figcaption span {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .08em;
+}
+
+.wallpaper-comparison figcaption strong {
+  max-width: 30ch;
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -.015em;
+  text-wrap: pretty;
+}
+
+.wallpaper-source-note {
+  display: grid;
+  grid-template-columns: minmax(160px, .4fr) minmax(0, 1fr);
+  gap: 24px;
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.wallpaper-source-note strong {
+  color: var(--rose-dark);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.wallpaper-source-note span {
+  max-width: 76ch;
+}
+
+@media (max-width: 760px) {
+  .wallpaper {
+    scroll-margin-top: 0;
+  }
+  .wallpaper-heading {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .wallpaper-heading h2 {
+    max-width: 20ch;
+  }
+  .wallpaper-lead > p {
+    max-width: 38ch;
+  }
+  .wallpaper-comparison {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .wallpaper-comparison figcaption {
+    inset: auto 20px 20px;
+  }
+  .wallpaper-comparison figcaption strong {
+    font-size: 18px;
+  }
+  .wallpaper-source-note {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

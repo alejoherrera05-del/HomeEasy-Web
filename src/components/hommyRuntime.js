@@ -1,7 +1,42 @@
+export const HOMMY_PRELOAD_MARGIN = "600px 0px";
+
+// The static official image is already mounted. Fetch the articulated layers
+// only as the adviser approaches the viewport, including direct anchor entry.
+export function observeHommyProximity(element, onNear, {
+  Observer = globalThis.IntersectionObserver,
+} = {}) {
+  if (!element) return () => {};
+  if (typeof Observer !== "function") {
+    onNear();
+    return () => {};
+  }
+
+  let active = true;
+  const observer = new Observer((entries) => {
+    if (!active || !entries.some((entry) => entry.isIntersecting)) return;
+    active = false;
+    observer.disconnect();
+    onNear();
+  }, { rootMargin: HOMMY_PRELOAD_MARGIN, threshold: 0 });
+  observer.observe(element);
+  return () => {
+    active = false;
+    observer.disconnect();
+  };
+}
+
 function defaultLoadImage(source) {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => resolve(source);
+    image.decoding = "async";
+    image.onload = async () => {
+      try {
+        if (typeof image.decode === "function") await image.decode();
+        resolve(source);
+      } catch (error) {
+        reject(error);
+      }
+    };
     image.onerror = () => reject(new Error(`No se pudo cargar ${source}`));
     image.src = source;
   });
@@ -10,17 +45,32 @@ function defaultLoadImage(source) {
 export async function preloadHommyLayers({
   layers,
   criticalLayers,
+  fallbackLayers = {},
   loadImage = defaultLoadImage,
   signal,
 }) {
   const entries = Object.entries(layers);
-  const results = await Promise.allSettled(entries.map(([name, source]) => loadImage(source, name)));
+  const results = await Promise.allSettled(entries.map(async ([name, source]) => {
+    if (signal?.aborted) throw new Error("Carga de Hommy cancelada");
+    try {
+      await loadImage(source, name);
+      return source;
+    } catch (error) {
+      const fallback = fallbackLayers[name];
+      if (signal?.aborted || !fallback || fallback === source) throw error;
+      await loadImage(fallback, name);
+      return fallback;
+    }
+  }));
   const loaded = [];
   const failed = [];
+  const sources = {};
   results.forEach((result, index) => {
     const name = entries[index][0];
-    if (result.status === "fulfilled") loaded.push(name);
-    else failed.push({ name, reason: result.reason instanceof Error ? result.reason.message : String(result.reason) });
+    if (result.status === "fulfilled") {
+      loaded.push(name);
+      sources[name] = result.value;
+    } else failed.push({ name, reason: result.reason instanceof Error ? result.reason.message : String(result.reason) });
   });
   const criticalSet = new Set(criticalLayers);
   const criticalFailed = failed.filter(({ name }) => criticalSet.has(name));
@@ -29,6 +79,7 @@ export async function preloadHommyLayers({
     cancelled: Boolean(signal?.aborted),
     status: criticalFailed.length ? "fallback" : "ready",
     loaded,
+    sources,
     failed,
     criticalFailed,
     optionalFailed,

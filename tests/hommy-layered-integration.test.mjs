@@ -7,12 +7,12 @@ import {
   scheduleHommyAnswer,
 } from "../src/components/hommyInteraction.js";
 
-const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+const app = await readFile(new URL("../src/components/Recommender.jsx", import.meta.url), "utf8");
 const guide = await readFile(new URL("../src/components/HommyLayered.jsx", import.meta.url), "utf8");
 const assets = await readFile(new URL("../src/components/hommyAssets.js", import.meta.url), "utf8");
 const animation = await readFile(new URL("../src/components/hommyAnimation.js", import.meta.url), "utf8");
 const styles = await readFile(new URL("../src/components/hommy-layered.css", import.meta.url), "utf8");
-const visualStyles = await readFile(new URL("../src/visual-qa-fixes.css", import.meta.url), "utf8");
+const visualStyles = await readFile(new URL("../src/styles/approved-experience.css", import.meta.url), "utf8");
 const packageJson = await readFile(new URL("../package.json", import.meta.url), "utf8");
 
 function extractCssBlock(source, header, startAt = 0) {
@@ -63,7 +63,7 @@ function millisecondValues(value) {
   return [...value.matchAll(/(-?\d+(?:\.\d+)?)ms/g)].map((match) => Number(match[1]));
 }
 
-test("the fallback is the new immutable official PNG", async () => {
+test("the official fallback keeps its immutable PNG master and approved appearance", async () => {
   const bytes = await readFile(new URL("../public/assets/hommy/hommy-official.png", import.meta.url));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), "3df14ad330c2ad7e31dfe4c04d70218c09b5c59a8d074281e78678d426beca63");
   assert.match(guide, /HOMMY_OFFICIAL_SOURCE/);
@@ -273,7 +273,8 @@ test("desktop timing stays unchanged and reduced motion finishes in 240 ms", () 
 });
 
 test("mobile question changes preserve focus without moving the document", () => {
-  const recommenderStart = app.indexOf("function Recommender()");
+  const recommenderStart = app.indexOf("function Recommender(");
+  assert.ok(recommenderStart >= 0, "Read the extracted production Recommender component");
   const answerFlowSource = app.slice(recommenderStart, app.indexOf("const openProduct", recommenderStart));
   assert.doesNotMatch(answerFlowSource, /scrollIntoView|scrollHommyTargetIntoViewIfNeeded|shouldScrollHommyTarget/);
   assert.match(answerFlowSource, /resultRef\.current\.focus\(\{ preventScroll: true \}\)/);
@@ -282,11 +283,8 @@ test("mobile question changes preserve focus without moving the document", () =>
 });
 
 test("desktop Hommy enters editorially, supports hashes, and stays visible with reduced motion", () => {
-  const recommenderSource = app.slice(
-    app.indexOf("function Recommender()"),
-    app.indexOf("function Products("),
-  );
-  const handoffStart = visualStyles.indexOf("/* HERO → HOMMY");
+  const recommenderSource = app;
+  const handoffStart = visualStyles.indexOf(".hero-scroll + .recommender {");
   const desktopMediaStart = visualStyles.indexOf("@media (min-width: 761px)", handoffStart);
   assert.ok(handoffStart >= 0 && desktopMediaStart > handoffStart);
   const desktopEntry = extractCssBlock(visualStyles, "@media (min-width: 761px)", handoffStart);
@@ -340,10 +338,9 @@ test("desktop Hommy enters editorially, supports hashes, and stays visible with 
 });
 
 test("mobile frames the complete official Hommy gesture in one non-sticky quiz scene", () => {
-  const mobileScene = visualStyles.slice(
-    visualStyles.indexOf("/* Mobile recommender foundation"),
-    visualStyles.indexOf(".product-filters", visualStyles.indexOf("/* HERO → HOMMY")),
-  );
+  const handoffStart = visualStyles.indexOf(".hero-scroll + .recommender {");
+  assert.ok(handoffStart >= 0, "The approved hero-to-recommender handoff remains present");
+  const mobileScene = extractCssBlock(visualStyles, "@media (max-width: 760px),", handoffStart);
   assert.match(mobileScene, /\.recommender-card\s*\{[\s\S]*?overflow:\s*hidden/);
   assert.match(mobileScene, /\.recommender-card\s*\{[\s\S]*?overflow-anchor:\s*none/);
   assert.match(mobileScene, /\.hommy-test-guide\s*\{[\s\S]*?position:\s*relative;[\s\S]*?top:\s*auto/);
