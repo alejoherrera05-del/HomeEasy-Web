@@ -94,17 +94,15 @@ test("all twelve systems keep product metadata while loading the existing catalo
       readBinary(`public/assets/og-products/${productId}.jpg`),
     ]);
     const canonical = `${PUBLIC_ORIGIN}/productos/${productId}/`;
-    const photoPath = html.match(/<link rel="preload" href="(\/assets\/pentagrama\/[^"]+)" as="image"/)?.[1];
+    const photoPath = html.match(/<link rel="preload" href="(\/assets\/catalog-photos\/homeeasy\/featured\/[^"]+)" as="image"/)?.[1];
     assert.ok(photoPath, `Missing primary photograph for ${productId}`);
     const primaryUrl = `${PUBLIC_ORIGIN}${photoPath}`;
     const socialUrl = metaContent(html, "og:image");
     const socialPath = new URL(socialUrl).pathname;
     const productPhotograph = await readBinary(`public${socialPath}`);
     const dimensions = jpegDimensions(productPhotograph);
-    if (["vertesse", "onda-serena"].includes(productId)) {
-      assert.ok(dimensions.width / dimensions.height >= 1.4, `Portrait social preview for ${productId}`);
-      assert.notEqual(socialUrl, primaryUrl);
-    }
+    assert.ok(dimensions.width / dimensions.height >= 1.4, "Portrait social preview for " + productId);
+    assert.equal(socialPath, "/assets/og-products/" + productId + ".jpg");
 
     assert.equal(canonicalHref(html), canonical);
     assert.equal(metaContent(html, "og:url"), canonical);
@@ -126,10 +124,12 @@ test("all twelve systems keep product metadata while loading the existing catalo
     assert.match(html, new RegExp(`<h1>.+ en Popayán<\\/h1>`));
     assert.match(html, /Cotizar [^<]+ por WhatsApp/);
     assert.match(html, /<img class="product-prerender__photo"/);
+    assert.match(html, /<figcaption>Visualización HomeEasy<\/figcaption>/);
     assert.match(html, /<script type="module" src="\/src\/main\.jsx"><\/script>/);
     assert.doesNotMatch(html, /product-hero|product-specification|Ver ficha completa|Compartir ficha/);
     assert.match(sitemap, new RegExp(`<loc>${canonical.replaceAll("/", "\\/")}<\\/loc>`));
 
+    assert.ok(socialSource.includes(photoPath), "The branded source should include the active HomeEasy cover");
     assert.match(socialSource, /Visita sin costo · Medición · Instalación/);
     assert.match(socialSource, /#B2566C/i);
     assert.doesNotMatch(socialSource, /#8E3E52/i);

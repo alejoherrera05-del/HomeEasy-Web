@@ -1,4 +1,10 @@
+import { catalogPhotoRoot, catalogPhotos } from "./catalogPhotos.js";
+
 const photo = (src, label, alt) => ({ type: "image", src, label, alt });
+const cover = (id) => {
+  const [featured] = catalogPhotos[id];
+  return photo(catalogPhotoRoot + "featured/" + id + ".jpg", featured.label, featured.alt);
+};
 const officialVideo = (id, title, duration) => ({ type: "video", id, title, duration, label: "Video oficial" });
 export const products = [
   {
@@ -6,9 +12,7 @@ export const products = [
     name: "Sheer Elegance",
     short: "Dos planos de tejido alternan franjas transparentes y opacas para graduar la luz sin subir la cortina.",
     media: [
-      photo("/assets/pentagrama/sheer-elegance-room-official.jpg", "Ambiente", "Sheer Elegance instalada en un ambiente contemporáneo"),
-      photo("/assets/pentagrama/sheer-elegance-1-p8.jpg", "Franjas abiertas", "Sheer Elegance graduando la entrada de luz"),
-      photo("/assets/pentagrama/sheer-elegance-3-p9.jpg", "Detalle del tejido", "Detalle de las franjas transparentes y opacas"),
+      cover("sheer-elegance"),
       officialVideo("zAzVjkM23tc", "Instalación Sheer Elegance Penta13 con Kit Duo", "5:11"),
     ],
     tag: "Luz graduable",
@@ -24,16 +28,14 @@ export const products = [
     name: "Sheer Vertesse",
     short: "Velo vertical ondulado cuyas lamas giran para abrir la vista o crear privacidad.",
     media: [
-      photo("/assets/pentagrama/vertesse-bedroom-official.jpg", "Ambiente", "Sheer Vertesse instalada en una habitación"),
-      photo("/assets/pentagrama/vertesse-study-official.jpg", "Vista abierta", "Sheer Vertesse en un estudio con sus ondas abiertas"),
-      photo("/assets/pentagrama/vertesse-fabric-official.jpg", "Detalle del velo", "Detalle oficial del velo vertical Sheer Vertesse"),
+      cover("vertesse"),
       officialVideo("yop8WvPO9gY", "Modelo 3D Sheer Vertesse", "0:39"),
     ],
     tag: "Velo vertical", filters: ["luz", "grandes", "decorar"],
     ideal: "Puertaventanas y ventanales de piso a techo con una caída ligera.",
     material: "Velo 100% poliéster con ondas verticales.",
-    control: "Cordel y cadena, bastón o motor Motion.",
-    system: "Recoge a un lado, al centro o a los extremos; hasta 5,80 m de ancho.",
+    control: "Cordel y cadena, o motorización Motion o Pentagrama.",
+    system: "El tipo de recogida depende del accionamiento. Hasta 5,80 m con sistema manual o Motion. Con motor Pentagrama y unión, hasta 7 m.",
     facts: ["Lamas que giran como una vertical", "Riel de aluminio de bajo perfil", "Instalación a muro o techo"],
   },
   {
@@ -41,9 +43,7 @@ export const products = [
     name: "Enrollable Screen",
     short: "Filtra resplandor y calor mientras conserva la relación visual con el exterior.",
     media: [
-      photo("/assets/pentagrama/screen-office-official.jpg", "Ambiente", "Persianas Screen instaladas en una oficina contemporánea"),
-      photo("/assets/pentagrama/screen-corner-official.jpg", "Control solar", "Enrollables Screen filtrando el sol en un ventanal esquinero"),
-      photo("/assets/pentagrama/screen-weave-official.jpg", "Tejido técnico", "Detalle de la trama del tejido Screen"),
+      cover("enrollable-screen"),
       officialVideo("7uVuFEMrZDY", "Persianas Enrollables Pentagrama", "0:13"),
     ],
     tag: "Vista + protección", filters: ["luz", "termico", "grandes"],
@@ -58,9 +58,7 @@ export const products = [
     name: "Enrollable Blackout",
     short: "Tejido opaco para reducir intensamente la entrada de luz con una apariencia limpia y precisa.",
     media: [
-      photo("/assets/pentagrama/blackout-bedroom-official.jpg", "Habitación", "Enrollables Blackout oscuras instaladas en una habitación"),
-      photo("/assets/pentagrama/blackout-texture-official.jpg", "Textura", "Blackout texturizado en un ambiente interior"),
-      photo("/assets/pentagrama/blackout-living-official.jpg", "Ambiente", "Enrollables Blackout grises instaladas en una sala"),
+      cover("enrollable-blackout"),
       officialVideo("qCX6yIyBl-E", "Enrollables: sistema de inserto", "1:05"),
     ],
     tag: "Oscuridad", filters: ["oscuridad", "termico"],
@@ -74,9 +72,7 @@ export const products = [
     id: "onda-serena", name: "Onda Serena", tag: "Caída textil",
     short: "La suavidad de una cortina tradicional con ondas uniformes, ligeras y contemporáneas.",
     media: [
-      photo("/assets/pentagrama/onda-serena-1-p15.jpg", "Ambiente", "Onda Serena con velo y tejido decorativo en una sala"),
-      photo("/assets/pentagrama/onda-serena-2-p16.jpg", "Velo", "Onda Serena en velo blanco instalada en un comedor"),
-      photo("/assets/pentagrama/onda-serena-3-p15.jpg", "Detalle de onda", "Detalle del riel y la caída uniforme Onda Serena"),
+      cover("onda-serena"),
       officialVideo("_UUP5FuwZoI", "Spot Cortina Onda Serena", "1:05"),
     ],
     filters: ["luz", "grandes", "decorar"],
@@ -90,8 +86,7 @@ export const products = [
     id: "panel-japones", name: "Panel Japonés", tag: "Grandes vanos",
     short: "Paneles anchos y superpuestos que se desplazan con suavidad para cubrir grandes vanos.",
     media: [
-      photo("/assets/pentagrama/panel-japones-room-official.jpg", "Grandes vanos", "Panel Japonés cubriendo un ventanal amplio"),
-      photo("/assets/pentagrama/panel-japones-1-p25.jpg", "Ambiente", "Panel Japonés instalado en una habitación"),
+      cover("panel-japones"),
       officialVideo("yDJPIBatdJM", "Nuestros Paneles Japoneses son únicos", "1:48"),
     ],
     filters: ["grandes", "oscuridad", "decorar"],
@@ -105,9 +100,7 @@ export const products = [
     id: "honeycell", name: "Honeycell", tag: "Aislamiento",
     short: "Celdas de tejido atrapan aire para mejorar el confort térmico y acústico ocupando muy poco espacio.",
     media: [
-      photo("/assets/pentagrama/honeycell-tdbu-official.jpg", "Top Down Bottom Up", "Honeycell Top Down Bottom Up en un espacio luminoso"),
-      photo("/assets/pentagrama/honeycell-bedroom-official.jpg", "Habitación", "Honeycell oscura instalada en una habitación"),
-      photo("/assets/pentagrama/honeycell-cell-detail-official.png", "Estructura celular", "Detalle de las celdas de tejido Honeycell"),
+      cover("honeycell"),
       officialVideo("RbgMu0OwitI", "Instalación y presentaciones Honeycell", "3:56"),
     ],
     filters: ["termico", "oscuridad", "luz"],
@@ -121,8 +114,7 @@ export const products = [
     id: "romana", name: "Romana", tag: "Pliegues suaves",
     short: "Pliegues horizontales definidos aportan calidez y una presencia textil más arquitectónica.",
     media: [
-      photo("/assets/pentagrama/romana-room-official.jpg", "Ambiente", "Cortinas Romanas instaladas en una habitación"),
-      photo("/assets/pentagrama/romana-4-p38.jpg", "Accionamiento manual", "Cortina Romana accionada manualmente"),
+      cover("romana"),
       officialVideo("xZTr52m6o44", "Instalación Romana Omnirise", "2:16"),
     ],
     filters: ["decorar", "luz", "oscuridad"],
@@ -136,9 +128,7 @@ export const products = [
     id: "vertical", name: "Vertical", tag: "Giro preciso",
     short: "Lamas verticales giratorias para controlar con precisión el paso de luz y la privacidad.",
     media: [
-      photo("/assets/pentagrama/vertical-1-p27.jpg", "Ambiente", "Persianas Verticales en grandes ventanales"),
-      photo("/assets/pentagrama/vertical-detail-official.jpg", "Detalle de lamas", "Detalle del giro y la cadena inferior de una persiana Vertical"),
-      photo("/assets/pentagrama/vertical-4-p28.jpg", "Riel", "Detalle del riel y las lamas verticales"),
+      cover("vertical"),
       officialVideo("tG0lk1_A7lA", "Motor para Verticales y Sheer Vertesse", "1:09"),
     ],
     filters: ["grandes", "luz", "oscuridad"],
@@ -152,8 +142,7 @@ export const products = [
     id: "viewtex", name: "Viewtex", tag: "Fácil cuidado",
     short: "Láminas livianas de poliéster que suben, bajan y giran para controlar vista y privacidad.",
     media: [
-      photo("/assets/pentagrama/viewtex-room-official.jpg", "Ambiente", "Viewtex blanca instalada sobre una sala"),
-      photo("/assets/pentagrama/viewtex-1-p43.jpg", "Vista y privacidad", "Viewtex graduando la vista desde una sala"),
+      cover("viewtex"),
       officialVideo("SSFxz77zcpo", "Spot Viewtex", "1:00"),
     ],
     filters: ["luz", "termico"],
@@ -167,9 +156,7 @@ export const products = [
     id: "classic-50", name: "Classic 50", tag: "Aluminio",
     short: "Láminas anchas de aluminio crean una estética industrial y un control directo del resplandor.",
     media: [
-      photo("/assets/pentagrama/classic-50-room-official.jpg", "Ambiente", "Classic 50 en aluminio instalada en sala y comedor"),
-      photo("/assets/pentagrama/classic-50-1-p45.jpg", "Acabado", "Classic 50 en acabado cálido instalada en una sala"),
-      photo("/assets/pentagrama/classic-50-4-p47.jpg", "Cocina", "Classic 50 de aluminio instalada en una cocina"),
+      cover("classic-50"),
       officialVideo("imkOZLIlUo4", "Motor para Classic 50, Viewtex y Macromadera", "2:19"),
     ],
     filters: ["luz", "decorar"],
@@ -183,9 +170,7 @@ export const products = [
     id: "mini-micro", name: "Mini y Micropersiana", tag: "Versátil",
     short: "Una solución compacta de aluminio, durable y precisa para ventanas pequeñas o de uso intenso.",
     media: [
-      photo("/assets/pentagrama/mini-micro-room-official.jpg", "Ambiente", "Minipersiana de aluminio instalada en una sala"),
-      photo("/assets/pentagrama/minipersiana-1-p50.jpg", "Control de luz", "Mini y Micropersianas controlando la luz en una cocina"),
-      photo("/assets/pentagrama/mini-micro-system-official.jpg", "Cómo funciona", "Esquema oficial de accionamiento y niveles de privacidad"),
+      cover("mini-micro"),
     ],
     filters: ["luz", "termico"],
     ideal: "Baños, cocinas, oficinas y habitaciones infantiles.",

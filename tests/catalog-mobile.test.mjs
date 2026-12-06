@@ -49,15 +49,15 @@ test("the mobile selector keeps a native labelled dialog and the selected produc
   assert.doesNotMatch(source, /className="product-explorer" aria-live=/);
 });
 
-test("the catalogue uses consolidated styles with legible labels and full-opacity thumbnails", async () => {
-  const [main, styles] = await Promise.all([read("src/main.jsx"), read("src/styles/catalog.css")]);
-  assert.match(main, /styles\/catalog\.css/);
-  assert.doesNotMatch(main, /catalog-flow-v|editorial-catalog-v|customerCopyV/);
-  assert.match(styles, /\.catalog-list\s*\{\s*display:\s*none/);
-  assert.match(styles, /\.media-thumbnails button\s*\{[^}]*flex:\s*0 0 100px/);
-  assert.match(styles, /\.media-thumbnails button\s*\{[^}]*opacity:\s*1/);
-  assert.match(styles, /\.media-thumbnails button > span:last-child\s*\{[^}]*font-size:\s*12px/);
-  assert.match(styles, /\.product-specs dt\s*\{[^}]*font-size:\s*13px/);
-  assert.match(styles, /\.product-filters button\s*\{[^}]*min-height:\s*48px/);
-  assert.doesNotMatch(styles, /catalog-entry-heading[^}]*opacity:\s*0/);
+test("the catalogue shows several HomeEasy views per family with readable captions", async () => {
+  const { catalogPhotos } = await import("../src/data/catalogPhotos.js");
+  const styles = await read("src/styles/catalog.css");
+  assert.deepEqual(Object.keys(catalogPhotos), products.map((product) => product.id));
+  for (const photos of Object.values(catalogPhotos)) {
+    assert.ok(photos.length >= 3);
+    assert.ok(photos.every(({ alt, label, widths }) => alt.length > 15 && label && widths.length));
+  }
+  assert.match(styles, /\.product-photo-selector button(?:,\s*\.product-model-thumbnail)?\s*\{[^}]*font-size:\s*15px/);
+  assert.match(styles, /\.product-specs dt\s*\{[^}]*font-size:\s*16px/);
+  assert.match(styles, /\.catalog-entry-heading h2\s*\{[^}]*color:\s*var\(--ink\)/);
 });

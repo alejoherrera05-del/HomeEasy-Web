@@ -3,14 +3,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { products } from "../src/data/products.js";
-import { PUBLIC_ORIGIN, PRODUCT_SHARE_PHOTOS, getProductMetadata, productStructuredData } from "../src/productMetadata.js";
+import { PUBLIC_ORIGIN, getProductMetadata, productStructuredData } from "../src/productMetadata.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publicDirectory = path.join(root, "public");
 const productsDirectory = path.join(root, "productos");
 const productSocialDirectory = path.join(publicDirectory, "assets", "og-products");
 const publicOrigin = PUBLIC_ORIGIN;
-const lastModified = "2026-11-30";
+const lastModified = "2026-12-06";
 const localPagesLastModified = "2026-11-30";
 
 const checkOnly = process.argv.includes("--check");
@@ -110,19 +110,6 @@ async function primaryImageData(product) {
   };
 }
 
-async function socialImageData(product, primary) {
-  const targetPath = PRODUCT_SHARE_PHOTOS[product.id];
-  if (!targetPath) return primary;
-  const photo = product.media.find((item) => item.type === "image" && item.src === targetPath);
-  if (!photo) throw new Error(`Unknown share image for ${product.id}: ${targetPath}`);
-  const result = await primaryImageData({ ...product, media: [photo] });
-  const { width, height } = result.dimensions || {};
-  if (!width || !height || width / height < 1.4) {
-    throw new Error(`The social photograph for ${product.id} is not horizontal`);
-  }
-  return result;
-}
-
 function splitCardTitle(name) {
   const words = name.split(" ");
   const lines = [];
@@ -208,7 +195,7 @@ function productSocialCard(product, image, index) {
 `;
 }
 
-function productPage(product, image, socialImage = image) {
+function productPage(product, image, socialImage) {
   const { canonical, title, description } = getProductMetadata(product);
   const socialImageUrl = socialImage.absoluteUrl;
   const socialImageAlt = socialImage.alt;
@@ -237,6 +224,8 @@ function productPage(product, image, socialImage = image) {
     .product-prerender__brand {font-size:24px;font-weight:700;text-decoration:none;color:#b2566c!important}
     .product-prerender__crumbs {font-size:14px;margin:20px 0 28px}
     .product-prerender__card {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,55px);align-items:center}
+    .product-prerender__visual {margin:0}
+    .product-prerender__visual figcaption {margin-top:8px;color:#5c5654;font-size:15px}
     .product-prerender__photo {width:100%;height:auto;display:block;border-radius:12px}
     .product-prerender h1 {font-size:clamp(32px,4vw,54px);line-height:1.12;margin:0 0 16px}
     .product-prerender__tag {font-weight:600;color:#b2566c;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
@@ -273,7 +262,10 @@ ${jsonForHtml(productStructuredData(product, image.dimensions))}
       <a class="product-prerender__brand" href="/">HomeEasy</a>
       <nav class="product-prerender__crumbs" aria-label="Ruta de navegación"><a href="/">Inicio</a> / <a href="/persianas-popayan/">Persianas en Popayán</a> / ${escapeHtml(product.name)}</nav>
       <article class="product-prerender__card">
-        <img class="product-prerender__photo" src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" width="${imageWidth}" height="${imageHeight}" fetchpriority="high" />
+        <figure class="product-prerender__visual">
+          <img class="product-prerender__photo" src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" width="${imageWidth}" height="${imageHeight}" fetchpriority="high" />
+          <figcaption>Visualización HomeEasy</figcaption>
+        </figure>
         <div>
           <p class="product-prerender__tag">${escapeHtml(product.tag)}</p>
           <h1>${escapeHtml(product.name)} en Popayán</h1>
@@ -349,14 +341,21 @@ if (!Array.isArray(products) || products.length !== 12) {
 
 for (const [index, product] of products.entries()) {
   const image = await primaryImageData(product);
-  const socialImage = await socialImageData(product, image);
+  if (!image.dimensions || image.dimensions.width / image.dimensions.height < 1.4) {
+    throw new Error("Product cover must be landscape: " + product.id);
+  }
+  const { social } = getProductMetadata(product);
+  const brandedCard = await primaryImageData({ ...product, media: [social] });
+  if (brandedCard.dimensions?.width !== social.width || brandedCard.dimensions?.height !== social.height) {
+    throw new Error("Unexpected social card dimensions: " + product.id);
+  }
   images.set(product.id, image);
   await emit(
     path.join(productSocialDirectory, `${product.id}.svg`),
     productSocialCard(product, image, index),
   );
   const outputDirectory = path.join(productsDirectory, product.id);
-  await emit(path.join(outputDirectory, "index.html"), productPage(product, image, socialImage));
+  await emit(path.join(outputDirectory, "index.html"), productPage(product, image, brandedCard));
 }
 
 await emit(path.join(publicDirectory, "sitemap.xml"), sitemap(products, images));

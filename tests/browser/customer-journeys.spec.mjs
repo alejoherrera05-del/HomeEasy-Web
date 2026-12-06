@@ -7,18 +7,18 @@ const productIds = [
   "viewtex", "classic-50", "mini-micro",
 ];
 
+async function openProductPicker(page) {
+  await page.getByRole("button", { name: "Cambiar sistema", exact: true }).click();
+  const picker = page.getByRole("dialog", { name: "Elige un sistema", exact: true });
+  await expect(picker).toBeVisible();
+  return picker;
+}
+
 async function chooseProduct(page, name) {
-  if (page.viewportSize().width <= 760) {
-    await page.getByRole("button", { name: "Cambiar sistema", exact: true }).click();
-    const picker = page.getByRole("dialog", { name: "Elige un sistema", exact: true });
-    await expect(picker).toBeVisible();
-    await picker.getByRole("button", { name: new RegExp(name) }).click();
-    await expect(picker).not.toBeVisible();
-    await expect(page.getByRole("button", { name: "Cambiar sistema", exact: true })).toBeFocused();
-  } else {
-    await page.getByRole("complementary", { name: "Familias de producto" })
-      .getByRole("link", { name: new RegExp(name) }).click();
-  }
+  const picker = await openProductPicker(page);
+  await picker.getByRole("link", { name: new RegExp(name) }).click();
+  await expect(picker).not.toBeVisible();
+  await expect(page.getByRole("button", { name: "Cambiar sistema", exact: true })).toBeFocused();
 }
 
 async function expectProductMetadata(page, id, name) {
@@ -170,21 +170,25 @@ test("catalogue selections, filters and direct refresh agree with public product
     .toEqual(productIds.map((id) => `/productos/${id}/`));
   await chooseProduct(page, "Vertesse");
   await expectProductMetadata(page, "vertesse", "Sheer Vertesse");
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", `${origin}/assets/pentagrama/vertesse-study-official.jpg`);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", `${origin}/assets/og-products/vertesse.jpg`);
   await page.reload();
   await expect(page.locator(".product-detail-head h3")).toHaveText("Sheer Vertesse");
   await expectProductMetadata(page, "vertesse", "Sheer Vertesse");
 
-  const filters = page.getByRole("group", { name: "Filtrar productos por necesidad" });
+  const picker = await openProductPicker(page);
+  const filters = picker.getByRole("group", { name: "Filtrar productos por necesidad" });
   await filters.getByRole("button", { name: "Oscurecer", exact: true }).click();
   await expect(filters.getByRole("button", { name: "Oscurecer", exact: true })).toHaveAttribute("aria-pressed", "true");
   const filteredHrefs = await links.evaluateAll((elements) => elements.map((element) => element.getAttribute("href")));
   expect(filteredHrefs).toContain("/productos/enrollable-blackout/");
   expect(filteredHrefs).not.toContain("/productos/enrollable-screen/");
-  await chooseProduct(page, "Enrollable Blackout");
+  await picker.getByRole("link", { name: /Enrollable Blackout/ }).click();
+  await expect(picker).not.toBeVisible();
   await expectProductMetadata(page, "enrollable-blackout", "Enrollable Blackout");
+  await openProductPicker(page);
   await filters.getByRole("button", { name: "Todos", exact: true }).click();
   await expect(links).toHaveCount(12);
+  await picker.getByRole("button", { name: "Cerrar selector de sistemas" }).click();
   const width = await page.evaluate(() => ({ content: document.documentElement.scrollWidth, viewport: window.innerWidth }));
   expect(width.content).toBeLessThanOrEqual(width.viewport + 1);
 

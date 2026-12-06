@@ -51,7 +51,7 @@ test("each product uses its own public canonical and source photograph", () => {
     assert.equal(metadata.canonical, `https://homeeasy.com.co/productos/${product.id}/`);
     assert.equal(metadata.title, `${product.name} en Popayán | HomeEasy`);
     assert.ok(metadata.description.startsWith(product.short));
-    assert.ok(product.media.some((item) => item.src === metadata.social.src));
+    assert.ok(product.media.some((item) => item.src === metadata.primary.src));
     const graph = productStructuredData(product)["@graph"];
     const item = graph.find((node) => node["@type"] === "Product");
     const page = graph.find((node) => node["@type"] === "WebPage");
@@ -63,14 +63,11 @@ test("each product uses its own public canonical and source photograph", () => {
   assert.equal(new Set(canonicals).size, 12);
 });
 
-test("vertical primary photos have deliberately selected landscape sharing photos", () => {
-  for (const [id, ending] of [
-    ["vertesse", "vertesse-study-official.jpg"],
-    ["onda-serena", "onda-serena-2-p16.jpg"],
-  ]) {
-    const metadata = getProductMetadata(products.find((product) => product.id === id));
-    assert.ok(metadata.image.endsWith(ending));
-    assert.notEqual(metadata.social.src, metadata.primary.src);
+test("product links use their branded HomeEasy card", () => {
+  for (const product of products) {
+    const metadata = getProductMetadata(product);
+    assert.equal(metadata.primary.src, "/assets/catalog-photos/homeeasy/featured/" + product.id + ".jpg");
+    assert.equal(metadata.image, "https://homeeasy.com.co/assets/og-products/" + product.id + ".jpg");
   }
 });
 
@@ -96,7 +93,7 @@ test("returning to home restores the original title, image dimensions, social fi
   const before = documentLike.snapshot();
   syncProductMetadata(products[1], documentLike);
   assert.equal(documentLike.title, "Sheer Vertesse en Popayán | HomeEasy");
-  assert.equal(documentLike.head.querySelector('meta[property="og:image:width"]'), null);
+  assert.equal(documentLike.head.querySelector('meta[property="og:image:width"]').getAttribute("content"), "1200");
   assert.equal(restoreHomeMetadata(documentLike), true);
   assert.deepEqual(documentLike.snapshot(), before);
   syncProductMetadata(products[4], documentLike);

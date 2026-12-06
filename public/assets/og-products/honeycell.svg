@@ -11,7 +11,7 @@
     </linearGradient>
   </defs>
   <rect width="1200" height="630" fill="#F2F3F4" />
-  <image href="/assets/pentagrama/honeycell-tdbu-official.jpg" x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice" />
+  <image href="/assets/catalog-photos/homeeasy/featured/honeycell.jpg" x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice" />
   <rect width="1200" height="458" fill="url(#photo-shade)" />
 
   <g filter="url(#badge-shadow)">

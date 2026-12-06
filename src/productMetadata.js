@@ -2,11 +2,6 @@
 // All public metadata stays on the production origin, including in previews.
 export const PUBLIC_ORIGIN = "https://homeeasy.com.co";
 
-export const PRODUCT_SHARE_PHOTOS = {
-  vertesse: "/assets/pentagrama/vertesse-study-official.jpg",
-  "onda-serena": "/assets/pentagrama/onda-serena-2-p16.jpg",
-};
-
 const homeMetadataSnapshots = new WeakMap();
 const managedMetadata = [
   ["link", "rel", "canonical"], ["link", "rel", "image_src"],
@@ -55,11 +50,8 @@ export function getProductMetadata(product) {
   if (!product?.id || !product?.name) throw new TypeError("A valid catalogue product is required");
   const primary = product.media.find((item) => item.type === "image");
   if (!primary) throw new TypeError(`Product ${product.id} has no photograph`);
-  const socialPath = PRODUCT_SHARE_PHOTOS[product.id];
-  const social = socialPath
-    ? product.media.find((item) => item.type === "image" && item.src === socialPath)
-    : primary;
-  if (!social) throw new TypeError(`Unknown social photograph for ${product.id}`);
+
+  const social = { type: "image", src: "/assets/og-products/" + product.id + ".jpg", alt: "HomeEasy · " + primary.alt, width: 1200, height: 630 };
 
   return {
     canonical: `${PUBLIC_ORIGIN}/productos/${encodeURIComponent(product.id)}/`,
@@ -67,8 +59,8 @@ export function getProductMetadata(product) {
     description: `${product.short} Conoce materiales, accionamiento y usos con HomeEasy en Popayán.`,
     primary,
     social,
-    image: `${PUBLIC_ORIGIN}${social.src}`,
-    imageType: social.src.endsWith(".png") ? "image/png" : social.src.endsWith(".webp") ? "image/webp" : "image/jpeg",
+    image: PUBLIC_ORIGIN + social.src,
+    imageType: "image/jpeg",
   };
 }
 
@@ -158,6 +150,7 @@ export function syncProductMetadata(product, documentLike = globalThis.document)
     "og:url": metadata.canonical, "og:image": metadata.image,
     "og:image:secure_url": metadata.image, "og:image:type": metadata.imageType,
     "og:image:alt": metadata.social.alt,
+    "og:image:width": String(metadata.social.width), "og:image:height": String(metadata.social.height),
   })) update("meta", "property", key, value);
   for (const [key, value] of Object.entries({
     "twitter:card": "summary_large_image", "twitter:title": metadata.title,
@@ -165,10 +158,6 @@ export function syncProductMetadata(product, documentLike = globalThis.document)
     "twitter:image:alt": metadata.social.alt,
   })) update("meta", "name", key, value);
 
-  // Static HTML has verified image dimensions. During SPA navigation, omit them
-  // rather than retain the previous photograph's dimensions.
-  documentLike.head.querySelector('meta[property="og:image:width"]')?.remove();
-  documentLike.head.querySelector('meta[property="og:image:height"]')?.remove();
   let schema = documentLike.head.querySelector('script[type="application/ld+json"]');
   let existing = null;
   if (schema) {
