@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -148,22 +148,20 @@ test("the image sitemap only associates images that appear on each page", async 
 });
 
 test("the built Pages artifact preserves the domain and visible local contact data", { skip: !requireBuiltArtifact && !builtArtifactAvailable }, async () => {
-  const [html, cname, assetNames, blindsPage, wallpaperPage] = await Promise.all([
+  const [html, cname, blindsPage, wallpaperPage] = await Promise.all([
     read("dist/client/index.html"),
     read("dist/client/CNAME"),
-    readdir(new URL("../dist/client/assets/", import.meta.url)),
     read("dist/client/persianas-popayan/index.html"),
     read("dist/client/papel-de-colgadura-popayan/index.html"),
   ]);
   assert.equal(canonicalHref(html), PUBLIC_ORIGIN);
   assert.equal(localBusinessJson(html)["@id"], `${PUBLIC_ORIGIN}#negocio`);
   assert.equal(cname.trim(), "homeeasy.com.co");
-  assert.match(html, /src="\/assets\/[^"/]+\.js"/);
+  const entryScript = html.match(/<script\b[^>]*\bsrc="(\/assets\/[^"/]+\.js)"/)?.[1];
   assert.doesNotMatch(html, /\/HomeEasy-Web\//);
 
-  const bundleName = assetNames.find((name) => /^(?:index|main)-.*\.js$/.test(name));
-  assert.ok(bundleName, "Missing built JavaScript bundle");
-  const bundle = await read(`dist/client/assets/${bundleName}`);
+  assert.ok(entryScript, "Missing built JavaScript entry script");
+  const bundle = await read(`dist/client${entryScript}`);
   assert.match(bundle, /\+57 333 431 9374/);
   assert.match(bundle, /Transversal 9 # 6N-26/);
   assert.match(bundle, /(?:Solicitar|Agendar) visita sin costo/);

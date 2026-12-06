@@ -31,7 +31,7 @@ export function AdvisorDialog({ open, request, onClose }) {
     };
     updateViewport();
     dialog.showModal();
-    const frame = window.requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
+    headingRef.current?.focus({ preventScroll: true });
     window.visualViewport?.addEventListener("resize", updateViewport);
     window.visualViewport?.addEventListener("scroll", updateViewport);
     window.addEventListener("resize", updateViewport);
@@ -52,7 +52,6 @@ export function AdvisorDialog({ open, request, onClose }) {
     };
     dialog.addEventListener("keydown", keepFocusInDialog);
     return () => {
-      window.cancelAnimationFrame(frame);
       window.visualViewport?.removeEventListener("resize", updateViewport);
       window.visualViewport?.removeEventListener("scroll", updateViewport);
       window.removeEventListener("resize", updateViewport);
